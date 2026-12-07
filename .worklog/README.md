@@ -91,3 +91,15 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Agent's role:** I asked agent to go over the spec and answer opened questions. He provided several options which later became optional instead of a must.
 - **Commits:** 
 - **Looking back:** same choice
+
+### D2. Java stack with PostgreSQL and JWT
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** Java was fixed, the rest of the stack was open. The database and the session mechanism needed weighing.
+- **Options considered:** SQLite or PostgreSQL; server-side sessions or JWT; Anthropic Java SDK, Spring AI or LangChain4j; React or Thymeleaf with htmx.
+- **Choice:** PostgreSQL, JWT in a cookie, Anthropic Java SDK, React
+- **Why:** PostgreSQL allows more than one app server and has strict column and date types. JWT is enough because a 6-month session is not a must. React suits a profile draft that lives only on the client.
+- **Agent's role:** I asked the agent for stack options with justification. It first proposed server-side sessions, I overruled that with JWT. I questioned PostgreSQL against SQLite, and the agent switched to SQLite.
+- **Commits:** 
+- **Looking back:**
