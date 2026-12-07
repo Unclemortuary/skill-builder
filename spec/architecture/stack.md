@@ -24,7 +24,7 @@
 - Flyway migrations
 
 ## Frontend
-- React with TypeScript
+- React with TypeScript and Tailwind
 - Vite
 - Server-sent events for agent results
 - Built into Spring Boot static resources (single application)
