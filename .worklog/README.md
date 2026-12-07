@@ -78,3 +78,16 @@ Copy the block below once per decision.
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
+
+
+### D1. Focus on bare minimum, then implement more features on top if there is a time
+
+- **When:** day 1
+- **Area:** specification
+- **Context:** learning materials and advanced skills mapping were considered as a must
+- **Options considered:** Map skills based on Stack overflow survey result, use learning materials from MDN
+- **Choice:** hand-written role to skill and stack to skill mapper, everything else is optional
+- **Why:** working with 3rd party data will add additional complexity, assuming time constraint having a working solution with bare minimum is better
+- **Agent's role:** I asked agent to go over the spec and answer opened questions. He provided several options which later became optional instead of a must.
+- **Commits:** 
+- **Looking back:** same choice

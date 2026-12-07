@@ -12,7 +12,8 @@ Solution:
 - LLM Agent with set of tools is used to setup the goal
 - Agent can:
     - Analyze user's input (can be project description, role name at a company or without it, stack name) and match it to the list of skills
-- Goal is saved as the list of skills/roles/stacks + user's input summary (for ex. "I want to be able to build Android mobile apps")
+    - Agent can map free text user's description of a project to skills. Roles and stacks are always mapped programmatically
+- Goal is saved as the list of skills/roles/stacks + user's input summary (for ex. "I want to be able to build Android mobile apps"). The goal always contains all needed skills for the role/stack/project, skill profile has nothing to do with the goal. Gap analysis happens later as a diff between skills profile and goal.
 
 Edge cases:
 - If LLM is not available user is prompted to pick the skills manually from skills picker

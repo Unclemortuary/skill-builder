@@ -6,17 +6,15 @@ As a user I want to see the gaps between my goal and my current skills. These ga
 
 Solution:
 - The feature is available on the Goal page after skills profile and goal are saved
-- The path is saved as a sequence of steps where each step is an individual skill.
-- If the end goal includes a leaf skill (for ex. Nest.js) the path includes all the parent (for ex. Node.js is mandatory and it's parent Javascript is mandatory as well) presented as a skill group
-- Skills to be learned should have an indication (a grey dot). Skills that are already learned should have an indication (green dot)
+- The path is presented as a sequence of steps where each step is an individual skill.
+- The path and gaps are calculated on the fly based on the diff between skills profile and the goal. This way if user changes skills profile by hand - there is no need to update goal in the database
+- A parent in skills.json is a mandatory prerequisite of its children. A skill in the goal brings all its parents into the path, shown as one group.
+- Skills to be learned should have an indication (a grey dot). Skills that are already learned should have an indication (green dot). A skill in the profile counts as learned, regardless of it's level
 - If the end goal includes a role or a stack - the set of skills should be shown for that role/stack presented as a group. If some skills are present in skills profile, they are marked as done
 - Skills does not have specific order, however, if skills group has the majority of skills completed it should be shown at the beginning since it's easier to complete the whole group. Also top level skills should be shown first (like Javascript), not after it's child skills
-- Gap analysis should happen on the fly, so when the skill profile is changed there is no need to run async jobs to recalculate the new path
-
-Open questions:
-- How to analyze which skills are missing for the role/stack/project? 
-- How role skills map to the skills from the skills graph?
-- How stack skills map to the skills from the skills graph?
-- How path should consider experience of a skill?
+- If goal contains a role (checked by a fuzzy text match) the skills are taken from a hand-written predefined role to skill map
+- If goal contains a stack (checked by a fuzzy text match) the skills are taken from a hand-written predefined stack to skill map
 
 Edge cases:
+- Mandatory skill removals are not allowed
+- It should not be possible to save empty goal
