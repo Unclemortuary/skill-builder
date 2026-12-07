@@ -100,6 +100,18 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Options considered:** SQLite or PostgreSQL; server-side sessions or JWT; Anthropic Java SDK, Spring AI or LangChain4j; React or Thymeleaf with htmx.
 - **Choice:** PostgreSQL, JWT in a cookie, Anthropic Java SDK, React
 - **Why:** PostgreSQL allows more than one app server and has strict column and date types. JWT is enough because a 6-month session is not a must. React suits a profile draft that lives only on the client.
-- **Agent's role:** I asked the agent for stack options with justification. It first proposed server-side sessions, I overruled that with JWT. I questioned PostgreSQL against SQLite, and the agent switched to SQLite.
+- **Agent's role:** I asked the agent for stack options with justification. It first proposed server-side sessions, I overruled that with JWT.
+- **Commits:** 
+- **Looking back:**
+
+### D3. Package by feature project structure
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** Once features and stack were pinned, structure of the project had to be decided
+- **Options considered:** By layer, by feature, hexagonal, Maven multi-module
+- **Choice:** By feature
+- **Why:** Project scope is very small, any other structure would add cognitive complexity to the solution with almost no benefit
+- **Agent's role:** I asked the agent to suggest multiple structure types for the set of features and chosen stack
 - **Commits:** 
 - **Looking back:**
