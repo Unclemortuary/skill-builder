@@ -25,4 +25,6 @@ User is not aware at all about Java stack, so explain your decisions keeping tha
 # Planning and architecture
 Enforce TDD - either ask user to write the tests before the implementation or come up with the tests first, validate them with user and go on with implementation.
 
-Tests should not depend on each other, they also should not depend on execution order
+Tests should not depend on each other, they also should not depend on execution order.
+
+Frontend should not be covered by the unit tests
