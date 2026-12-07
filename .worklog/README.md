@@ -115,3 +115,15 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Agent's role:** I asked the agent to suggest multiple structure types for the set of features and chosen stack
 - **Commits:** 
 - **Looking back:**
+
+### D4. Plain Git hook with Betterleaks against committed secrets
+
+- **When:** day 1
+- **Area:** tooling
+- **Context:** .env files, key files and secrets in code must not reach the repository
+- **Options considered:** husky or a plain Git hook; hand-written patterns, Gitleaks or Betterleaks
+- **Choice:** a plain Git hook in .githooks with Betterleaks
+- **Why:** husky needs a package.json at the repo root only for this. Gitleaks gets security patches only, Betterleaks is its actively developed successor
+- **Agent's role:** I asked for a husky hook and an alternative if husky was a poor fit. The agent suggested this setup and listed the test cases, I approved them before implementation.
+- **Commits:** 
+- **Looking back:**
