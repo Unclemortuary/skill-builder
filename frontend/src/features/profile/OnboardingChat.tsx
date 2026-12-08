@@ -6,8 +6,6 @@ import { LEVEL_NAMES } from './levels'
 import { ChatTranscript } from './ChatTranscript'
 import { MAX_FILE_BYTES, MAX_TEXT_LENGTH, sendMessage, type ChatMessage, type DraftItem } from './chatApi'
 
-const CONNECTION_LOST = 'The connection was lost. Send another message to continue.'
-
 /** How a chat ended. `stopped`: the assistant failed, and the chat is over without a closing message. */
 export type ChatEnd = { messages: ChatMessage[]; draft: DraftItem[]; stopped: boolean }
 
@@ -15,11 +13,21 @@ type Props = {
   /** The chat as it is on the server: nothing yet, or an open chat that was reloaded. */
   messages: ChatMessage[]
   fileName?: string
+  /** Shown above the message box. */
+  notice?: string
   onEnded: (end: ChatEnd) => void
+  /** The screen cannot tell how the chat stands any more: show the chat as the server has it. */
+  onLost: () => void
 }
 
 /** Chatting with the assistant about the user's experience, until it has a draft or stops. */
-export function OnboardingChat({ messages: initialMessages, fileName: initialFileName, onEnded }: Props) {
+export function OnboardingChat({
+  messages: initialMessages,
+  fileName: initialFileName,
+  notice,
+  onEnded,
+  onLost,
+}: Props) {
   const [messages, setMessages] = useState(initialMessages)
   const [fileName, setFileName] = useState(initialFileName)
   const [draft, setDraft] = useState<DraftItem[]>([])
@@ -27,7 +35,7 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
   const [file, setFile] = useState<File | null>(null)
   const [fileInputKey, setFileInputKey] = useState(0)
   const [waiting, setWaiting] = useState(false)
-  const [problem, setProblem] = useState<string>()
+  const [problem, setProblem] = useState(notice)
   const showSpinner = useSpinDelay(waiting)
 
   async function submit() {
@@ -43,7 +51,7 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
     const received: DraftItem[] = []
     setMessages(transcript)
     // Set while the events arrive, which the compiler cannot follow
-    const result: { end?: ChatEnd; interrupted?: boolean } = {}
+    const result: { end?: ChatEnd; lost?: boolean } = {}
 
     const refusal = await sendMessage(message, file, (event) => {
       if (event.type === 'skill') {
@@ -61,11 +69,12 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
       } else if (event.type === 'unavailable') {
         result.end = { messages: transcript, draft: received, stopped: true }
       } else {
-        result.interrupted = true
+        result.lost = true
       }
     })
 
     if (result.end) return onEnded(result.end)
+    if (result.lost) return onLost()
     if (refusal) {
       // Nothing was stored, so the message goes back to the box to be fixed
       setMessages(messages)
@@ -77,11 +86,6 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
         setFileName(file.name)
         setFile(null)
         setFileInputKey(fileInputKey + 1)
-      }
-      if (result.interrupted) {
-        // What came before the break is not kept: the next message starts the turn anew
-        setDraft([])
-        setProblem(CONNECTION_LOST)
       }
     }
     setWaiting(false)

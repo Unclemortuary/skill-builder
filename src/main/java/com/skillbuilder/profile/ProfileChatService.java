@@ -120,7 +120,9 @@ class ProfileChatService {
      *
      * @param text the text of the message, or null
      * @param file the PDF, or null
-     * @throws ChatRejectedException if the message cannot be accepted. Nothing is stored then.
+     * @throws ChatRejectedException if the message cannot be accepted. The message and the file are not
+     *                               stored then. The one thing that can change is that a chat which has
+     *                               started is marked as failed when the daily limit is reached.
      */
     StartedTurn begin(UUID accountId, String text, Attachment file) {
         if (!running.add(accountId)) {

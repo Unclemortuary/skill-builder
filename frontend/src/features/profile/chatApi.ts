@@ -11,15 +11,16 @@ export type ChatMessage = { role: 'USER' | 'AGENT'; text: string; skills?: Draft
 export type Chat = { status: 'NONE' | 'OPEN' | 'DONE' | 'FAILED'; fileName?: string; messages: ChatMessage[] }
 
 /**
- * What happens during one turn. `unavailable`: the assistant stopped for good, and the chat is over.
- * `interrupted`: the connection broke before the turn ended. The chat is still open.
+ * What happens during one turn. `unavailable`: the assistant stopped, and the server has closed the chat.
+ * `lost`: from here the state of the chat cannot be told, for example because the connection broke or
+ * the chat was closed already. The chat has to be loaded again.
  */
 export type TurnEvent =
   | { type: 'question'; text: string }
   | { type: 'skill'; skill: DraftItem }
   | { type: 'done'; text: string }
   | { type: 'unavailable' }
-  | { type: 'interrupted' }
+  | { type: 'lost' }
 
 export const MAX_TEXT_LENGTH = 10_000
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -44,8 +45,8 @@ const COULD_NOT_SEND = 'Could not send your message. Try again.'
  * Sends one message, and passes on the events of the turn as they arrive.
  *
  * A message that was not taken, and can be sent again, resolves to the text to show. A chat that
- * cannot go on, because it is finished or the assistant has reached its limit, ends with `unavailable`.
- * A connection that breaks during the turn ends with `interrupted`.
+ * cannot go on, because it is finished or the assistant has reached its limit of the day, ends with `lost`,
+ * and so does a connection that breaks during the turn.
  */
 export async function sendMessage(
   text: string,
@@ -64,7 +65,7 @@ export async function sendMessage(
   if (!response.ok) {
     const problem = await problemToShow(response)
     if (problem) return problem
-    onEvent({ type: 'unavailable' })
+    onEvent({ type: 'lost' })
     return undefined
   }
 
@@ -79,7 +80,7 @@ export async function sendMessage(
   } catch {
     // The connection broke: reported below, like a stream that stops early
   }
-  if (!ended) onEvent({ type: 'interrupted' })
+  if (!ended) onEvent({ type: 'lost' })
   return undefined
 }
 
