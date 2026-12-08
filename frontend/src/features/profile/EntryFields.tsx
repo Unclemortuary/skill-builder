@@ -6,8 +6,8 @@ const FIELD =
 
 export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entry: Entry) => void }) {
   return (
-    <div className="flex gap-3">
-      <label className="flex-1">
+    <div className="space-y-3">
+      <label className="block">
         <span className="mb-1 block text-sm font-medium">Level</span>
         <select
           value={entry.level}
@@ -21,7 +21,7 @@ export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entr
           ))}
         </select>
       </label>
-      <label className="w-24">
+      <label className="block">
         <span className="mb-1 block text-sm font-medium">Years</span>
         <input
           type="number"

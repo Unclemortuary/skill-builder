@@ -93,10 +93,15 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Goal</h1>
+      <h1 className="mb-2 text-2xl font-semibold">Goal</h1>
+      <p className="mb-6 text-san-marino-800">
+        {method === 'POST'
+          ? "Great start! Now let's define your career goal."
+          : 'This is where you are heading. You can change it whenever your plans change.'}
+      </p>
       <fieldset disabled={busy !== undefined}>
         <div className="space-y-4">
-          <label className="block">
+          <label className="block max-w-control">
             <span className="mb-1 block text-sm font-medium">Summary</span>
             <textarea
               value={summary}
@@ -104,7 +109,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
               maxLength={2000}
               rows={3}
               placeholder="I want to build Android mobile apps"
-              className="w-full rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
+              className="w-full resize-y rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
             />
           </label>
           <div>
@@ -130,7 +135,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
           </div>
         </div>
         {needed && <SkillList skills={needed} onRemove={remove} />}
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           {!needed && !nothingPicked && (
             <Button loading={busy === 'showing'} onClick={show}>
               Show skills

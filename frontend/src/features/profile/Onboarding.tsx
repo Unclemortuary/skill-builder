@@ -7,8 +7,15 @@ import { NEW_ENTRY } from './levels'
 
 type Picked = { skill: Skill; entry: Entry; problem?: string }
 
+type Props = {
+  /** At least one skill has just been saved. */
+  onSaved: () => void
+  /** Nothing is left to save. `savedAny` is false if every pick was removed before one was saved. */
+  onDone: (savedAny: boolean) => void
+}
+
 /** The first skills of an empty profile: pick several, then save them together. */
-export function Onboarding({ onDone }: { onDone: () => Promise<void> }) {
+export function Onboarding({ onSaved, onDone }: Props) {
   const [picked, setPicked] = useState<Picked[]>([])
   const [savedIds, setSavedIds] = useState<number[]>([])
   const [saving, setSaving] = useState(false)
@@ -19,10 +26,12 @@ export function Onboarding({ onDone }: { onDone: () => Promise<void> }) {
       picked.map(async (item) => ({ ...item, problem: await addSkill(item.skill.id, item.entry) })),
     )
     const failed = results.filter((item) => item.problem)
-    if (failed.length === 0) return onDone()
+    const added = results.filter((item) => !item.problem).map((item) => item.skill.id)
+    if (added.length > 0) onSaved()
+    if (failed.length === 0) return onDone(true)
     // Only the failed ones stay, so saving again retries just those
     setPicked(failed)
-    setSavedIds([...savedIds, ...results.filter((item) => !item.problem).map((item) => item.skill.id)])
+    setSavedIds([...savedIds, ...added])
     setSaving(false)
   }
 
@@ -34,12 +43,15 @@ export function Onboarding({ onDone }: { onDone: () => Promise<void> }) {
     const rest = picked.filter((item) => item.skill.id !== skillId)
     setPicked(rest)
     // Nothing left to retry: if some skills were saved, they are the profile now
-    if (rest.length === 0) onDone()
+    if (rest.length === 0) onDone(savedIds.length > 0)
   }
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Add your skills</h1>
+      <h1 className="mb-2 text-2xl font-semibold">Add your skills</h1>
+      <p className="mb-6 text-san-marino-800">
+        I'm glad you are here! Now tell me a bit about yourself. What are you already good at?
+      </p>
       <fieldset disabled={saving}>
         <SkillPicker
           excludedIds={[...savedIds, ...picked.map((item) => item.skill.id)]}
@@ -47,7 +59,7 @@ export function Onboarding({ onDone }: { onDone: () => Promise<void> }) {
         />
         {picked.length > 0 && (
           <>
-            <ul className="my-6 space-y-3">
+            <ul className="my-6 max-w-control space-y-3">
               {picked.map(({ skill, entry, problem }) => (
                 <li key={skill.id} className="rounded-md border border-san-marino-200 p-4">
                   <div className="mb-3 flex items-center justify-between gap-3">
