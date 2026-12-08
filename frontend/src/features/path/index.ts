@@ -1,2 +1,2 @@
-export { fetchPath, type LearningPath } from './api'
+export { fetchPath, type LearningPath, type Step } from './api'
 export { PathView } from './PathView'
