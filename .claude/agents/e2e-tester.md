@@ -33,7 +33,7 @@ Test cases arrive as text or as a link. All the test cases will be provided. If 
 The database is the local PostgreSQL run by Docker Compose. Connect to it with this command:
 
 ```
-TODO: database connection command
+docker compose exec -T postgres psql -U skillbuilder -d skillbuilder
 ```
 
 Never connect to any other database. If the command above is still a TODO or fails, mark the cases that need the database SKIPPED. Do not guess a command.
@@ -53,7 +53,7 @@ Never connect to any other database. If the command above is still a TODO or fai
 
 When a case fails, run it again right away, before moving to the next one, and record it. Restore the state it started from, through the UI or the database, if needed. If it passes this time, keep the FAIL verdict and say that it did not reproduce.
 
-1. `screencast_start` with `filePath` set to `<project root>/e2e-results/<case-number>-<short-name>.mp4` (absolute path, create the folder first).
+1. `screencast_start` with `filePath` set to `<project root>/e2e/e2e-results/<case-number>-<short-name>.mp4` (absolute path, create the folder first).
 2. Repeat the steps up to the failure.
 3. `screencast_stop`.
 

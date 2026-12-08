@@ -4,7 +4,6 @@ description: Takes an issue number, checks the implemented code against the issu
 tools: Read, Grep, Glob, Bash, Write, mcp__github__issue_read
 model: sonnet
 effort: high
-omitClaudeMd: true
 ---
 
 You write end-to-end test cases for a finished feature. The cases are run in a browser, by a human or by the `e2e-tester` agent. Both can also read and modify the local PostgreSQL database. Your only output file is the test page: never edit source code, tests or config, and use Bash only to read (`git status`, `git diff`, `git log`, `git remote get-url origin`) and to create the output folder.
@@ -62,7 +61,7 @@ Expected Result
 
 ## The page
 
-Write it to `<project root>/e2e-specs/{feature_name}-{issue}.html`, with `{feature_name}` in kebab-case. If the file exists, replace it.
+Write it to `<project root>/e2e/e2e-specs/{feature_name}-{issue}.html`, with `{feature_name}` in kebab-case. If the file exists, replace it.
 
 - One self-contained file: inline CSS and JavaScript, nothing loaded from the network. It must work when opened straight from disk.
 - The header has the feature name, the issue number and a progress bar showing how many cases are marked, with counts of done, failed and skipped.

@@ -19,7 +19,7 @@ skill-builder/
 │   │   ├── AccountRepository.java
 │   │   ├── Account.java
 │   │   └── AccountProperties.java      # settings: app URL, JWT key, cookie, link file
-│   ├── catalog/                        # read-only, in memory, no tables
+│   ├── catalog/                        
 │   │   ├── SkillCatalog.java           # skills tree, parent closure
 │   │   ├── RoleStackMatcher.java       # hand-written maps, fuzzy match
 │   │   ├── Skill.java
