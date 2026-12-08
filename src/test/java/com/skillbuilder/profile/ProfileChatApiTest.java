@@ -481,6 +481,7 @@ class ProfileChatApiTest {
 
         assertThat(second.statusCode()).isEqualTo(429);
         assertProblem(second);
+        assertThat(json(second).path("reason").asString()).isEqualTo("TURN_RUNNING");
         assertThat(eventNames(first.get(10, TimeUnit.SECONDS))).containsExactly("question");
         assertThat(json(user.getChat()).path("messages")).hasSize(2);
     }
@@ -575,6 +576,21 @@ class ProfileChatApiTest {
         assertThat(json(user.getChat()).path("fileName").asString()).isEqualTo("cv.pdf");
         assertThat(ANTHROPIC.requests().get(1).path("messages").get(0).path("content").get(0).path("type")
                 .asString()).isEqualTo("document");
+    }
+
+    @Test
+    void aPdfAttachedLaterWithoutTextIsAMessageToo() throws Exception {
+        User user = newUser();
+        ANTHROPIC.answerInOrder(ask("How many years of Java?"), ask("Anything else?"));
+        user.send("I am a Java developer.");
+
+        HttpResponse<String> response = user.send(null, "cv.pdf", TestPdfs.withPages(1));
+
+        assertThat(eventNames(response)).containsExactly("question");
+        JsonNode last = ANTHROPIC.requests().get(1).path("messages").get(2);
+        assertThat(last.path("role").asString()).isEqualTo("user");
+        assertThat(last.path("content")).isNotEmpty();
+        assertThat(json(user.getChat()).path("status").asString()).isEqualTo("OPEN");
     }
 
     @Test

@@ -16,7 +16,8 @@ final class PdfInspector {
     static Optional<Integer> pageCount(byte[] file) {
         try (PDDocument document = Loader.loadPDF(file)) {
             return Optional.of(document.getNumberOfPages());
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
+            // The parser throws unchecked exceptions on some damaged files too
             return Optional.empty();
         }
     }

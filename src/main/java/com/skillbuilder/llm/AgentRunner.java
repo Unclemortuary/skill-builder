@@ -1,5 +1,6 @@
 package com.skillbuilder.llm;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -21,6 +22,7 @@ import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.Tool;
 import com.anthropic.models.messages.ToolResultBlockParam;
 import com.anthropic.models.messages.ToolUseBlock;
+import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 
 /**
@@ -79,6 +81,16 @@ public class AgentRunner {
     AgentRunner(AnthropicClient client, LlmProperties properties) {
         this.client = client;
         this.properties = properties;
+    }
+
+    /** The time one turn may take. */
+    public Duration turnTimeout() {
+        return properties.turnTimeout();
+    }
+
+    @PreDestroy
+    void stop() {
+        calls.shutdownNow();
     }
 
     /** Returns when a tool ends the turn. */

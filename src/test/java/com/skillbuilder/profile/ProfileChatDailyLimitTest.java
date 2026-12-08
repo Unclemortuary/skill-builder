@@ -35,6 +35,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -89,11 +90,27 @@ class ProfileChatDailyLimitTest {
         HttpResponse<String> refused = send(third);
 
         assertThat(refused.statusCode()).isEqualTo(429);
+        assertThat(JsonMapper.shared().readTree(refused.body()).path("reason").asString())
+                .isEqualTo("DAILY_LIMIT_REACHED");
         assertThat(refused.headers().firstValue("content-type").orElse("")).contains("application/problem+json");
         // Nothing of the refused message is stored, and the agent was not called for it
         assertThat(jdbc.sql("select count(*) from onboarding_messages where account_id = ?")
                 .param(third).query(Integer.class).single()).isZero();
         assertThat(ANTHROPIC.requests()).hasSize(2);
+    }
+
+    @Test
+    void aChatThatHasStartedIsFinishedWhenTheDayIsUsedUp() throws Exception {
+        ANTHROPIC.answerWith(request -> Reply.toolUse("ask_question", Map.of("text", "Which?")));
+        UUID started = newAccount();
+        assertThat(send(started).statusCode()).isEqualTo(200);
+        assertThat(send(newAccount()).statusCode()).isEqualTo(200);
+
+        assertThat(send(started).statusCode()).isEqualTo(429);
+
+        assertThat(jdbc.sql("select status from onboarding_chats where account_id = ?")
+                .param(started).query(String.class).single()).isEqualTo("FAILED");
+        assertThat(send(started).statusCode()).isEqualTo(409);
     }
 
     @Test

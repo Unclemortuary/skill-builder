@@ -1,6 +1,7 @@
 package com.skillbuilder.profile;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -141,7 +142,7 @@ class ProfileChatService {
      */
     Outcome run(StartedTurn turn, Consumer<DraftSkill> onSkill) {
         UUID accountId = turn.accountId;
-        try (turn) {
+        try {
             ProfileAgent.Turn input = new ProfileAgent.Turn(messages.findByAccountId(accountId),
                     chats.findFile(accountId).map(OnboardingChatRepository.StoredFile::fileContent).orElse(null),
                     turn.lastTurn);
@@ -167,7 +168,15 @@ class ProfileChatService {
         } catch (RuntimeException e) {
             LOG.error("The onboarding turn broke", e);
             return fail(accountId);
+        } finally {
+            // After a failure is stored: a message that came in between would find an open chat
+            turn.close();
         }
+    }
+
+    /** The time one turn may take. */
+    Duration turnTimeout() {
+        return agent.turnTimeout();
     }
 
     private Outcome fail(UUID accountId) {
@@ -204,6 +213,10 @@ class ProfileChatService {
         int pages = file == null ? 0 : checkFile(file, chat.map(OnboardingChat::fileName).orElse(null));
 
         if (messages.countUserMessagesSince(startOfToday()) >= properties.dailyTurnLimit()) {
+            // The client treats this as the assistant failing, so a chat that has started is over
+            if (chat.isPresent()) {
+                chats.finish(accountId, OnboardingChat.Status.FAILED);
+            }
             throw new ChatRejectedException(ChatRejectedException.Reason.DAILY_LIMIT_REACHED);
         }
 

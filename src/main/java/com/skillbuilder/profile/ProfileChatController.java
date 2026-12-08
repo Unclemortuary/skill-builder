@@ -32,8 +32,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 class ProfileChatController {
 
     private static final String CHAT_PATH = "/api/profile/chat";
-    /** Longer than the time limit of a turn, so the stream is never cut short by the server. */
-    private static final long STREAM_TIMEOUT_MILLIS = Duration.ofMinutes(3).toMillis();
+    /** On top of the time limit of a turn, so that the stream is never cut short by the server. */
+    private static final Duration STREAM_TIMEOUT_MARGIN = Duration.ofSeconds(30);
     /**
      * A write is the only way to find out that the client has gone, and a model call can take long
      * without producing one. So a comment goes out now and then.
@@ -42,9 +42,11 @@ class ProfileChatController {
     private static final Logger LOG = LoggerFactory.getLogger(ProfileChatController.class);
 
     private final ProfileChatService chat;
+    private final long streamTimeoutMillis;
 
     ProfileChatController(ProfileChatService chat) {
         this.chat = chat;
+        this.streamTimeoutMillis = chat.turnTimeout().plus(STREAM_TIMEOUT_MARGIN).toMillis();
     }
 
     @GetMapping(CHAT_PATH)
@@ -61,7 +63,7 @@ class ProfileChatController {
                 : new ProfileChatService.Attachment(fileName(file), file.getBytes());
         ProfileChatService.StartedTurn turn = chat.begin(accountId(jwt), text, attachment);
 
-        SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT_MILLIS);
+        SseEmitter emitter = new SseEmitter(streamTimeoutMillis);
         Thread worker = Thread.ofVirtual().unstarted(() -> stream(turn, emitter));
         // When the client is gone, the turn stops
         emitter.onCompletion(worker::interrupt);
@@ -132,7 +134,8 @@ class ProfileChatController {
     }
 
     private static ErrorResponse problem(ChatRejectedException rejected, HttpStatus status, String detail) {
-        return ErrorResponse.create(rejected, status, detail);
+        // The reason tells apart the answers that share a status, such as the two kinds of 429
+        return ErrorResponse.builder(rejected, status, detail).property("reason", rejected.reason().name()).build();
     }
 
     private static String fileName(MultipartFile file) {
