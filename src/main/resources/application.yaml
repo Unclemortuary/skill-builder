@@ -11,3 +11,13 @@ spring:
 skillbuilder:
   app-url: http://localhost:8080
   jwt-key: ${JWT_KEY:}
+  llm:
+    # Secret, from .env. See .env.example
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Switching to claude-sonnet-5-5 is a change of this one line
+    model: claude-haiku-5-5
+    effort: medium
+    # The time one agent turn may take
+    turn-timeout: 2m
+    # How many times a failed model call is tried again
+    max-retries: 2

@@ -18,6 +18,8 @@
     <properties>
         <java.version>25</java.version>
         <commons-text.version>1.15.0</commons-text.version>
+        <anthropic-java.version>3.17.0</anthropic-java.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
     </properties>
 
@@ -52,6 +54,18 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-text</artifactId>
             <version>${commons-text.version}</version>
+        </dependency>
+        <!-- Calls Claude for the profile agent -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>${anthropic-java.version}</version>
+        </dependency>
+        <!-- Counts the pages of an attached PDF and tells whether it opens -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
