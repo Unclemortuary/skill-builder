@@ -175,3 +175,27 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Agent's role:** After code review agent has spotted this inconsistency and suggested the move. I agreed after few clarification questions
 - **Commits:** 
 - **Looking back:**
+
+### D9. Store the onboarding chat on the server
+
+- **When:** day 2
+- **Area:** architecture
+- **Context:** the onboarding agent is multi-turn. The initial issue had the client keep the whole conversation and PDFs and re-send them every turn.
+- **Options considered:** client keeps and re-sends everything; server stores the conversation and the PDF in the database
+- **Choice:** server stores the chat and the attachment; the editable draft still lives only on the client
+- **Why:** smaller requests, the user can't forge past agent replies, a reload keeps the chat, and the server can count turns for limits. Trade-off: two new tables.
+- **Agent's role:** I questioned the client-only design from the issue; the agent agreed, proposed storing the PDF in the database and listed what changes in the issue. I decided to keep chats after onboarding instead of deleting them.
+- **Commits:**
+- **Looking back:**
+
+### D10. Protect the LLM budget with limits
+
+- **When:** day 2
+- **Area:** agent setup
+- **Context:** anyone with a session cookie could call the agent endpoint and run up LLM costs, or blow up the context with large inputs
+- **Options considered:** per-user daily limit, global daily cap, one turn at a time, input caps (files, pages, text), reply length cap, tool call cap
+- **Choice:** one turn at a time per user, 10 messages and one chat per account, a global daily cap, one PDF up to 10 MB and 20 pages, capped catalog lookups per turn
+- **Why:** accounts are cheap to create, so per-user limits alone don't protect the budget. One chat per account already makes a per-user daily limit redundant.
+- **Agent's role:** I raised the risk; the agent proposed the limits. I dropped the reply length cap as over the top, and reduced attachments from 3 PDFs to 1.
+- **Commits:**
+- **Looking back:**
