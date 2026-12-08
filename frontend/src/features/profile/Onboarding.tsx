@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '../../shared/Button'
 import { SkillPicker, type Skill } from '../catalog'
 import { addSkill, type Entry } from './api'
 import { EntryFields } from './EntryFields'
 import { NEW_ENTRY } from './levels'
 
-type Picked = { skill: Skill; entry: Entry; problem?: string }
+/** A skill with what the user has entered for it. `problem` is why it could not be saved. */
+export type Picked = { skill: Skill; entry: Entry; problem?: string }
 
 type Props = {
+  /** Skills that are in the list to begin with. */
+  initial?: Picked[]
+  /** Replaces the welcome text. */
+  intro?: ReactNode
   /** At least one skill has just been saved. */
   onSaved: () => void
   /** Nothing is left to save. `savedAny` is false if every pick was removed before one was saved. */
@@ -15,8 +20,8 @@ type Props = {
 }
 
 /** The first skills of an empty profile: pick several, then save them together. */
-export function Onboarding({ onSaved, onDone }: Props) {
-  const [picked, setPicked] = useState<Picked[]>([])
+export function Onboarding({ initial = [], intro, onSaved, onDone }: Props) {
+  const [picked, setPicked] = useState<Picked[]>(initial)
   const [savedIds, setSavedIds] = useState<number[]>([])
   const [saving, setSaving] = useState(false)
 
@@ -49,9 +54,11 @@ export function Onboarding({ onSaved, onDone }: Props) {
   return (
     <>
       <h1 className="mb-2 text-2xl font-semibold">Add your skills</h1>
-      <p className="mb-6 text-san-marino-800">
-        I'm glad you are here! Now tell me a bit about yourself. What are you already good at?
-      </p>
+      {intro ?? (
+        <p className="mb-6 text-san-marino-800">
+          I'm glad you are here! Now tell me a bit about yourself. What are you already good at?
+        </p>
+      )}
       <fieldset disabled={saving}>
         <SkillPicker
           excludedIds={[...savedIds, ...picked.map((item) => item.skill.id)]}

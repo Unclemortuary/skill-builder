@@ -4,7 +4,7 @@ import { Skeleton } from '../../shared/Skeleton'
 import { useSpinDelay } from '../../shared/useSpinDelay'
 import { fetchProfileSkills, type ProfileSkill } from './api'
 import { MySkills } from './MySkills'
-import { Onboarding } from './Onboarding'
+import { OnboardingFlow } from './OnboardingFlow'
 import type { FetchPath } from './removalWarning'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; skills: ProfileSkill[] }
@@ -60,7 +60,7 @@ export function ProfilePage({ fetchPath, onHasSkills, onFirstSkillsSaved }: Prop
   }
 
   return state.skills.length === 0 ? (
-    <Onboarding
+    <OnboardingFlow
       onSaved={() => onHasSkills(true)}
       onDone={(savedAny) => (savedAny && onFirstSkillsSaved ? onFirstSkillsSaved() : refresh())}
     />
