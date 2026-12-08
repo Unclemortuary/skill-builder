@@ -3,7 +3,7 @@ import { Button } from '../../shared/Button'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { RolePicker, SkillPicker, StackPicker } from '../catalog'
 import { previewGoal, SAVE_FAILED, saveGoal, type Goal, type GoalSkill } from './api'
-import { learnedIfSkillsChange } from './change'
+import { learnedIfSkillsChange, type FetchProfileSkills } from './change'
 import type { Draft } from './draft'
 import { Picked } from './Picked'
 import { SkillList } from './SkillList'
@@ -15,10 +15,11 @@ type Props = {
   onSaved: (goal: Goal) => void
   /** Leaves the saved goal as it was. Absent while there is none. */
   onCancel?: () => void
+  fetchProfileSkills: FetchProfileSkills
 }
 
 /** Picking roles, stacks and skills, trimming the list of skills they need, and saving it. */
-export function GoalEditor({ initial, method, onSaved, onCancel }: Props) {
+export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSkills }: Props) {
   const [draft, setDraft] = useState(initial)
   const [busy, setBusy] = useState<'showing' | 'saving'>()
   const [problem, setProblem] = useState<string>()
@@ -81,7 +82,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel }: Props) {
     setProblem(undefined)
     try {
       // A first goal replaces nothing
-      const learned = method === 'PUT' ? await learnedIfSkillsChange(needed) : undefined
+      const learned = method === 'PUT' ? await learnedIfSkillsChange(needed, fetchProfileSkills) : undefined
       if (!learned) return await store(needed)
       setStillLearned(learned)
     } catch {

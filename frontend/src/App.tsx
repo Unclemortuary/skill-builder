@@ -2,7 +2,8 @@ import { BrowserRouter, NavLink, Outlet, Route, Routes } from 'react-router'
 import { ConfirmPage, HomePage } from './features/account'
 import { GoalPage } from './features/goal'
 import { LearningPage } from './features/learning'
-import { ProfilePage } from './features/profile'
+import { fetchPath } from './features/path'
+import { fetchProfileSkills, ProfilePage } from './features/profile'
 
 const PAGES = [
   { path: '/', name: 'My skills' },
@@ -34,8 +35,9 @@ export default function App() {
             </HomePage>
           }
         >
-          <Route path="/" element={<ProfilePage />} />
-          <Route path="/goal" element={<GoalPage />} />
+          {/* These pages are handed what they read from features that they must not import */}
+          <Route path="/" element={<ProfilePage fetchPath={fetchPath} />} />
+          <Route path="/goal" element={<GoalPage fetchProfileSkills={fetchProfileSkills} />} />
           <Route path="/learning" element={<LearningPage />} />
         </Route>
         <Route path="/login/confirm" element={<ConfirmPage />} />

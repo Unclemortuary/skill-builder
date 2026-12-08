@@ -5,21 +5,22 @@ import { SkillPicker, type Skill } from '../catalog'
 import { addSkill, removeSkill, updateSkill, type Entry, type ProfileSkill } from './api'
 import { EntryFields } from './EntryFields'
 import { LEVEL_NAMES, NEW_ENTRY } from './levels'
-import { removalWarning } from './removalWarning'
+import { removalWarning, type FetchPath } from './removalWarning'
 
 type Props = {
   skills: ProfileSkill[]
   /** Reloads the skills after one was added, changed or removed. */
   onChanged: () => Promise<void>
+  fetchPath: FetchPath
 }
 
-export function MySkills({ skills, onChanged }: Props) {
+export function MySkills({ skills, onChanged, fetchPath }: Props) {
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">My skills</h1>
       <ul className="mb-8 space-y-3">
         {skills.map((skill) => (
-          <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} />
+          <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} fetchPath={fetchPath} />
         ))}
       </ul>
       <AddSkill excludedIds={skills.map((skill) => skill.skillId)} onChanged={onChanged} />
@@ -28,7 +29,7 @@ export function MySkills({ skills, onChanged }: Props) {
 }
 
 /** One skill of the profile, either shown or being edited. */
-function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () => Promise<void> }) {
+function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { skill: ProfileSkill }) {
   const [entry, setEntry] = useState<Entry>()
   const [busy, setBusy] = useState<'saving' | 'removing'>()
   const [problem, setProblem] = useState<string>()
@@ -53,7 +54,7 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
   async function askToRemove() {
     setBusy('removing')
     setProblem(undefined)
-    const message = await removalWarning(skill)
+    const message = await removalWarning(skill, fetchPath)
     if (!message) return remove()
     setWarning(message)
     setBusy(undefined)
