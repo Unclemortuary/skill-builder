@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Button } from '../../shared/Button'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { SkillPicker, type Skill } from '../catalog'
 import { addSkill, removeSkill, updateSkill, type Entry, type ProfileSkill } from './api'
 import { EntryFields } from './EntryFields'
 import { LEVEL_NAMES, NEW_ENTRY } from './levels'
+import { removalWarning } from './removalWarning'
 
 type Props = {
   skills: ProfileSkill[]
@@ -30,6 +32,8 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
   const [entry, setEntry] = useState<Entry>()
   const [busy, setBusy] = useState<'saving' | 'removing'>()
   const [problem, setProblem] = useState<string>()
+  /** Set while the user is asked whether to remove the skill. */
+  const [warning, setWarning] = useState<string>()
 
   async function run(action: 'saving' | 'removing', request: () => Promise<string | undefined>) {
     setBusy(action)
@@ -40,6 +44,18 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
       setEntry(undefined)
     }
     setProblem(failure)
+    setBusy(undefined)
+  }
+
+  const remove = () => run('removing', () => removeSkill(skill.skillId))
+
+  /** Removes straight away, unless there is something to warn about first. */
+  async function askToRemove() {
+    setBusy('removing')
+    setProblem(undefined)
+    const message = await removalWarning(skill)
+    if (!message) return remove()
+    setWarning(message)
     setBusy(undefined)
   }
 
@@ -74,11 +90,7 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
                 </Button>
               </div>
               <div>
-                <Button
-                  variant="secondary"
-                  loading={busy === 'removing'}
-                  onClick={() => run('removing', () => removeSkill(skill.skillId))}
-                >
+                <Button variant="secondary" loading={busy === 'removing'} onClick={askToRemove}>
                   Remove
                 </Button>
               </div>
@@ -108,6 +120,18 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
           </p>
         )}
       </fieldset>
+      {warning && (
+        <ConfirmDialog
+          confirmLabel="Remove"
+          onConfirm={() => {
+            setWarning(undefined)
+            remove()
+          }}
+          onCancel={() => setWarning(undefined)}
+        >
+          <p>{warning}</p>
+        </ConfirmDialog>
+      )}
     </li>
   )
 }
