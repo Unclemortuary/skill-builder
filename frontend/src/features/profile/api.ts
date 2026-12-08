@@ -2,7 +2,14 @@ import { requireSession, send } from '../../api/http'
 
 export type Level = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT'
 
-export type ProfileSkill = { skillId: number; name: string; level: Level; years: number }
+/** `source` is PROFILE for a skill entered or edited here, LEARNING for one ticked on the learning path. */
+export type ProfileSkill = {
+  skillId: number
+  name: string
+  level: Level
+  years: number
+  source: 'PROFILE' | 'LEARNING'
+}
 
 /** What the user has entered for a skill. Years stay as typed until saved. */
 export type Entry = { level: Level; years: string }

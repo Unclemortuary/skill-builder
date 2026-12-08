@@ -103,7 +103,8 @@ class GoalPreviewApiTest extends GoalHttpTest {
     @Test
     void givesEveryUserTheSameAnswerWhateverTheirProfileHolds() throws Exception {
         User learner = newUser();
-        jdbc.sql("insert into user_skills (account_id, skill_id, level, years) values (?, 7, 'EXPERT', 9)")
+        jdbc.sql("insert into user_skills (account_id, skill_id, level, years, source) "
+                        + "values (?, 7, 'EXPERT', 9, 'PROFILE')")
                 .param(learner.id)
                 .update();
         String picks = picks("[\"fullstack-developer\"]", "[\"t3\"]", "[113]");

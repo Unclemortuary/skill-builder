@@ -85,8 +85,8 @@ class ProfileApiTest {
 
         HttpResponse<String> response = user.add(14, "ADVANCED", 5);
 
-        Map<String, Object> postgresql =
-                Map.of("skillId", 14, "name", "PostgreSQL", "parentId", 92, "level", "ADVANCED", "years", 5);
+        Map<String, Object> postgresql = Map.of("skillId", 14, "name", "PostgreSQL", "parentId", 92,
+                "level", "ADVANCED", "years", 5, "source", "PROFILE");
         assertThat(response.statusCode()).isEqualTo(201);
         assertThat(object(response)).isEqualTo(postgresql);
         assertThat(user.skills()).containsExactly(postgresql);
@@ -184,8 +184,8 @@ class ProfileApiTest {
 
         HttpResponse<String> response = user.put(POSTGRESQL_PATH, "{\"level\":\"EXPERT\",\"years\":7}");
 
-        Map<String, Object> changed =
-                Map.of("skillId", 14, "name", "PostgreSQL", "parentId", 92, "level", "EXPERT", "years", 7);
+        Map<String, Object> changed = Map.of("skillId", 14, "name", "PostgreSQL", "parentId", 92,
+                "level", "EXPERT", "years", 7, "source", "PROFILE");
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(object(response)).isEqualTo(changed);
         assertThat(user.skills()).containsExactly(changed);
@@ -209,6 +209,29 @@ class ProfileApiTest {
         assertValidationProblem(response, failingFields.split(" "));
         assertThat(user.skills()).singleElement()
                 .satisfies(skill -> assertThat(skill).containsEntry("level", "BASIC").containsEntry("years", 1));
+    }
+
+    @Test
+    void anEditByHandMakesALearnedSkillOneOfTheProfile() throws Exception {
+        User user = newUser();
+        addLearned(user);
+        assertThat(user.skills()).singleElement()
+                .satisfies(skill -> assertThat(skill).containsEntry("source", "LEARNING"));
+
+        HttpResponse<String> response = user.put(POSTGRESQL_PATH, "{\"level\":\"BASIC\",\"years\":0}");
+
+        assertThat(object(response)).containsEntry("source", "PROFILE");
+        assertThat(user.skills()).singleElement()
+                .satisfies(skill -> assertThat(skill).containsEntry("source", "PROFILE"));
+    }
+
+    @Test
+    void removesALearnedSkill() throws Exception {
+        User user = newUser();
+        addLearned(user);
+
+        assertThat(user.delete(POSTGRESQL_PATH).statusCode()).isEqualTo(204);
+        assertThat(user.skills()).isEmpty();
     }
 
     @Test
@@ -326,6 +349,14 @@ class ProfileApiTest {
                 .params(user.id, user.id + "@example.com")
                 .update();
         return user;
+    }
+
+    /** PostgreSQL as a tick leaves it. Ticking itself is covered by the learning tests. */
+    private void addLearned(User user) {
+        jdbc.sql("insert into user_skills (account_id, skill_id, level, years, source) "
+                        + "values (?, 14, 'BASIC', 0, 'LEARNING')")
+                .param(user.id)
+                .update();
     }
 
     private OffsetDateTime updatedAt(User user) {

@@ -57,7 +57,7 @@ class ProfileController {
         Integer years = years(body, errors);
         InvalidFieldsException.throwIfAny(errors);
 
-        return profile.add(accountId(jwt), new UserSkill(skillId, level, years))
+        return profile.add(accountId(jwt), new UserSkill(skillId, level, years, UserSkill.Source.PROFILE))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
                         "The skill is already in the profile."));
     }
@@ -70,7 +70,7 @@ class ProfileController {
         Integer years = years(body, errors);
         InvalidFieldsException.throwIfAny(errors);
 
-        return profile.update(accountId(jwt), new UserSkill(skillId, level, years))
+        return profile.update(accountId(jwt), new UserSkill(skillId, level, years, UserSkill.Source.PROFILE))
                 .orElseThrow(ProfileController::notInProfile);
     }
 
