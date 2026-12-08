@@ -28,3 +28,6 @@ Enforce TDD - either ask user to write the tests before the implementation or co
 Tests should not depend on each other, they also should not depend on execution order.
 
 Frontend should not be covered by the unit tests
+
+# Issues
+When creating or refining a feature issue, follow `.github/ISSUE_TEMPLATE/feature.md`.

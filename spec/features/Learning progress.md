@@ -12,7 +12,7 @@ Solution:
 - When a skill from the group of skills are marked as complete - the first unfinished step in path order is suggested
 - User ticks when a step is done, no extra questions or validations
 - Live web search is performed via LLM for the set of skills. Recommendations (courses, books, articles) are capped to max 10 items and saved to the database as a long lived cache. If there are no materials - suggestions are empty. 
-- A ticked skill saves to skills profile with Beginner level and 0 years of experience
+- A ticked skill saves to skills profile with Basic level and 0 years of experience
 
 Edge cases:
 - If user decides to change the goal midway, there should be a warning that current learning path will be changed. Optional: skills that were learned and are still needed for the new goal can be mentioned in the warning to motivate the user
