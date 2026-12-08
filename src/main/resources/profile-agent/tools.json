@@ -1,0 +1,96 @@
+[
+  {
+    "name": "search_skills",
+    "description": "Searches the skill catalog by name. Case and punctuation do not matter: \"nodejs\" finds Node.js. Returns up to 10 skills as a JSON list, best match first, each with id, name and parentId (the skill it belongs to, or null). An empty list means the catalog has no skill with that name.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "A skill name or part of one, for example \"postgres\"."
+        }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_skill",
+    "description": "Gets one skill of the catalog by its id, with its name and parentId. Use it to check an id you already have.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "type": "integer",
+          "description": "The id of the skill."
+        }
+      },
+      "required": ["skill_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "add_skill",
+    "description": "Adds one catalog skill to the user's draft. The user sees it at once. Call it only in the turn where you finish, once per skill, before you call finish. It fails if the id is not in the catalog, if the skill is in the draft already, or if the level or the years are not valid.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "type": "integer",
+          "description": "The id of the skill, as found with search_skills."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["BASIC", "INTERMEDIATE", "ADVANCED", "EXPERT"],
+          "description": "How well the user knows the skill. Make your best guess if it is not stated."
+        },
+        "years": {
+          "type": "integer",
+          "description": "Years of experience with the skill: a whole number from 0 to 50. Use 0 if the user did not say."
+        }
+      },
+      "required": ["skill_id", "level", "years"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "ask_question",
+    "description": "Asks the user one question and ends your turn. The user answers in their next message. It fails once a skill has been added to the draft.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The question, short and concrete, for example \"How many years of Java?\"."
+        }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "finish",
+    "description": "Ends the chat and shows the closing message. Call it after the last add_skill. The user then reviews and edits the draft by hand, and cannot write to you again.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "The closing message: one or two sentences that tell the user the draft is ready to review."
+        },
+        "not_in_catalog": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Names of the skills, roles or stacks the user mentioned that are not in the catalog. An empty list if there are none."
+        }
+      },
+      "required": ["message", "not_in_catalog"],
+      "additionalProperties": false
+    }
+  }
+]

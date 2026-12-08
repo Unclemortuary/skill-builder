@@ -7,6 +7,12 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      # The chat accepts a PDF of up to 10 MB and says so itself, with a clear answer. These limits only
+      # stop requests far bigger than that.
+      max-file-size: 12MB
+      max-request-size: 13MB
 
 skillbuilder:
   app-url: http://localhost:8080
@@ -21,3 +27,8 @@ skillbuilder:
     turn-timeout: 2m
     # How many times a failed model call is tried again
     max-retries: 2
+  profile-agent:
+    # Catalog lookups the agent may make in one turn. Going over counts as a failure.
+    max-lookups-per-turn: 60
+    # Turns for all accounts together in one day (UTC). Over it the agent is not available.
+    daily-turn-limit: 300
