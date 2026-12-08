@@ -60,6 +60,22 @@ class UserSkillsTableTest {
     }
 
     @Test
+    void refusesASourceOutsideTheTwo() {
+        UUID account = newAccount();
+
+        assertThatThrownBy(() -> insert(account, POSTGRESQL, "BASIC", 1, "IMPORT"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void refusesASkillWithoutASource() {
+        UUID account = newAccount();
+
+        assertThatThrownBy(() -> insert(account, POSTGRESQL, "BASIC", 1, null))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
     void refusesASkillThatIsNotInTheCatalog() {
         UUID account = newAccount();
 
@@ -87,8 +103,12 @@ class UserSkillsTableTest {
     }
 
     private void insert(UUID account, int skill, String level, int years) {
-        jdbc.sql("insert into user_skills (account_id, skill_id, level, years) values (?, ?, ?, ?)")
-                .params(account, skill, level, years)
+        insert(account, skill, level, years, "PROFILE");
+    }
+
+    private void insert(UUID account, int skill, String level, int years, String source) {
+        jdbc.sql("insert into user_skills (account_id, skill_id, level, years, source) values (?, ?, ?, ?, ?)")
+                .params(account, skill, level, years, source)
                 .update();
     }
 }
