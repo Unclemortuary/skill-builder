@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: skill-builder
+  config:
+    # Local secrets. See .env.example
+    import: "optional:file:.env[.properties]"
+  threads:
+    virtual:
+      enabled: true
+
+skillbuilder:
+  app-url: http://localhost:8080
+  jwt-key: ${JWT_KEY:}

@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+/* Design tokens. Colours used anywhere in the app are defined here. */
+@theme {
+  /* Drops Tailwind's default colours, so only the ones below can be used. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+
+  --color-san-marino-50: #f3f8fb;
+  --color-san-marino-100: #e4eef5;
+  --color-san-marino-200: #cfe1ee;
+  --color-san-marino-300: #aecee2;
+  --color-san-marino-400: #88b4d2;
+  --color-san-marino-500: #6b9bc6;
+  --color-san-marino-600: #5884b8;
+  --color-san-marino-700: #5076ad;
+  --color-san-marino-800: #445e89;
+  --color-san-marino-900: #3a4f6e;
+  --color-san-marino-950: #273244;
+
+  --color-primary: var(--color-san-marino-700);
+
+  /* Not in the palette: error text and error borders. */
+  --color-danger: #b42318;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-white);
+    color: var(--color-san-marino-950);
+  }
+}

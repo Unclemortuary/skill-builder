@@ -1,0 +1,5 @@
+skillbuilder:
+  # Plain http://localhost, which some browsers refuse to send Secure cookies over
+  secure-cookie: false
+  # No email is sent: scripts/login-link.sh reads the link from here
+  login-link-file: target/login-links.log

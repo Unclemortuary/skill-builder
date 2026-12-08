@@ -40,3 +40,12 @@ node_modules
 
 # worktrees
 /.worktrees
+
+# E2E
+e2e/
+
+# Maven build output
+target/
+
+# videos written by the e2e tester
+e2e-results/
