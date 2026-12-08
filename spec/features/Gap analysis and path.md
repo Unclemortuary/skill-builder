@@ -5,7 +5,7 @@ Prerequisite: skills profile, goal
 As a user I want to see the gaps between my goal and my current skills. These gaps become my set of learning set of skills. Once system analysis and suggestion is ready I can remove or add some skills before the final goal is saved.
 
 Solution:
-- The feature is available on the Goal page after skills profile and goal are saved
+- The feature is available on the Learning page after skills profile and goal are saved
 - The path is presented as a sequence of steps where each step is an individual skill.
 - The path and gaps are calculated on the fly based on the diff between skills profile and the goal. This way if user changes skills profile by hand - there is no need to update goal in the database
 - A parent in skills.json is a mandatory prerequisite of its children. A skill in the goal brings all its parents into the path, shown as one group.

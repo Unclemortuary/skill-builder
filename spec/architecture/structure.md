@@ -69,7 +69,7 @@ skill-builder/
             ├── catalog/                # SkillPicker
             ├── profile/
             ├── goal/
-            ├── path/                   # PathView, used by Goal and Learning pages
+            ├── path/                   # PathView, used by Learning page
             └── learning/
 ```
 
