@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from '../../shared/Button'
 import { Skeleton } from '../../shared/Skeleton'
+import { TextLink } from '../../shared/TextLink'
 import { useSpinDelay } from '../../shared/useSpinDelay'
 import { fetchPath, PathView, type LearningPath, type Step } from '../path'
 import { fetchProfileSkills } from '../profile'
@@ -10,9 +10,9 @@ import { setLearned } from './api'
 type State =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'loaded'; path: LearningPath | null; profileSkillIds: number[] }
+  | { status: 'loaded'; path: LearningPath; profileSkillIds: number[] }
 
-/** The learning path with its steps to tick, or the way to the Goal page while there is no goal. */
+/** The next skill to learn, and the learning path with its steps to tick. Shown once there is a goal. */
 export function LearningPage() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [savingId, setSavingId] = useState<number>()
@@ -24,11 +24,16 @@ export function LearningPage() {
     () =>
       Promise.all([fetchPath(), fetchProfileSkills()]).then(
         ([path, skills]) =>
-          setState({
-            status: 'loaded',
-            path,
-            profileSkillIds: skills.filter((skill) => skill.source === 'PROFILE').map((skill) => skill.skillId),
-          }),
+          setState(
+            // No path means no goal, which this page is not shown without
+            path
+              ? {
+                  status: 'loaded',
+                  path,
+                  profileSkillIds: skills.filter((skill) => skill.source === 'PROFILE').map((skill) => skill.skillId),
+                }
+              : { status: 'failed' },
+          ),
         () => setState({ status: 'failed' }),
       ),
     [],
@@ -75,33 +80,36 @@ export function LearningPage() {
   }
 
   const { path, profileSkillIds } = state
-  const nextStep = path?.groups.flatMap((group) => group.steps).find((step) => !step.learned)
+  const nextGroup = path.groups.find((group) => group.steps.some((step) => !step.learned))
+  const nextStep = nextGroup?.steps.find((step) => !step.learned)
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Learning</h1>
-      {path ? (
+      <h1 className="mb-2 text-2xl font-semibold">Learning</h1>
+      {nextGroup && nextStep ? (
         <>
-          {path.complete && <p className="mb-6 font-medium">You have reached your goal.</p>}
-          <PathView
-            groups={path.groups}
-            nextSkillId={nextStep?.skillId}
-            profileSkillIds={profileSkillIds}
-            savingId={savingId}
-            failedId={failedId}
-            onToggle={toggle}
-          />
+          <p className="mb-6 text-san-marino-800">You're on your way! Take it one skill at a time.</p>
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold">Your next skill to learn:</h2>
+            <p className="text-xl font-semibold">{nextStep.name}</p>
+            <p className="text-sm text-san-marino-800">{nextGroup.name}</p>
+          </section>
         </>
       ) : (
-        <>
-          <p className="mb-3">Set a goal first.</p>
-          <Link
-            to="/goal"
-            className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-san-marino-800"
-          >
-            Go to Goal
-          </Link>
-        </>
+        <p className="mt-6 mb-8 font-medium">
+          You did it! You have reached your goal. Ready for a new one? <TextLink to="/goal">Go to Goal</TextLink>
+        </p>
       )}
+      <section>
+        <h2 className="mb-4 text-lg font-semibold">Look at your learning path</h2>
+        <PathView
+          groups={path.groups}
+          nextSkillId={nextStep?.skillId}
+          profileSkillIds={profileSkillIds}
+          savingId={savingId}
+          failedId={failedId}
+          onToggle={toggle}
+        />
+      </section>
     </>
   )
 }

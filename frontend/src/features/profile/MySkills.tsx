@@ -17,7 +17,8 @@ type Props = {
 export function MySkills({ skills, onChanged, fetchPath }: Props) {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">My skills</h1>
+      <h1 className="mb-2 text-2xl font-semibold">My skills</h1>
+      <p className="mb-6 text-san-marino-800">Here is what you bring with you. Keep it up to date as you grow.</p>
       <ul className="mb-8 space-y-3">
         {skills.map((skill) => (
           <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} fetchPath={fetchPath} />

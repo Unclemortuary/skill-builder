@@ -24,7 +24,7 @@ export function PathView({ groups, nextSkillId, profileSkillIds, savingId, faile
     <div className="space-y-8">
       {groups.map((group) => (
         <section key={group.id}>
-          <h2 className="mb-3 text-lg font-semibold">{group.name}</h2>
+          <h3 className="mb-3 font-semibold text-san-marino-900">{group.name}</h3>
           <ul className="space-y-3">
             {group.steps.map((step) => (
               <StepItem
@@ -87,9 +87,9 @@ function StepItem({ step, next, fromProfile, saving, failed, onToggle }: StepPro
           className={`size-3 shrink-0 rounded-full ${step.learned ? 'bg-learned' : 'bg-unlearned'}`}
         />
         <div>
-          <h3 className="font-semibold">
+          <h4 className="font-semibold">
             <label htmlFor={boxId}>{step.name}</label>
-          </h3>
+          </h4>
           {fromProfile && (
             <p id={hintId} className="text-sm text-san-marino-800">
               Added in your skills profile

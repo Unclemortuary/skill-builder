@@ -93,7 +93,12 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Goal</h1>
+      <h1 className="mb-2 text-2xl font-semibold">Goal</h1>
+      <p className="mb-6 text-san-marino-800">
+        {method === 'POST'
+          ? "Great start! Now let's define your career goal."
+          : 'This is where you are heading. You can change it whenever your plans change.'}
+      </p>
       <fieldset disabled={busy !== undefined}>
         <div className="space-y-4">
           <label className="block">

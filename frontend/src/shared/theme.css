@@ -27,6 +27,9 @@
   /* Not in the palette: the dots of learned skills and of skills still to learn. */
   --color-learned: #16803c;
   --color-unlearned: #858d99;
+
+  /* Not in the palette: menu items that cannot be opened yet. */
+  --color-disabled: #858d99;
 }
 
 @layer base {

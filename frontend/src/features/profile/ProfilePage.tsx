@@ -9,8 +9,16 @@ import type { FetchPath } from './removalWarning'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; skills: ProfileSkill[] }
 
+type Props = {
+  fetchPath: FetchPath
+  /** Told whether the profile has a skill, each time that is known anew. Must stay the same function. */
+  onHasSkills: (hasSkills: boolean) => void
+  /** Called instead of showing the first skills, once all are saved. Absent to stay on this page. */
+  onFirstSkillsSaved?: () => void
+}
+
 /** Onboarding while the profile is empty, the My skills page once it has a skill. */
-export function ProfilePage({ fetchPath }: { fetchPath: FetchPath }) {
+export function ProfilePage({ fetchPath, onHasSkills, onFirstSkillsSaved }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const showSkeleton = useSpinDelay(state.status === 'loading')
 
@@ -18,10 +26,13 @@ export function ProfilePage({ fetchPath }: { fetchPath: FetchPath }) {
   const refresh = useCallback(
     () =>
       fetchProfileSkills().then(
-        (skills) => setState({ status: 'loaded', skills }),
+        (skills) => {
+          setState({ status: 'loaded', skills })
+          onHasSkills(skills.length > 0)
+        },
         () => setState({ status: 'failed' }),
       ),
-    [],
+    [onHasSkills],
   )
 
   useEffect(() => {
@@ -49,7 +60,10 @@ export function ProfilePage({ fetchPath }: { fetchPath: FetchPath }) {
   }
 
   return state.skills.length === 0 ? (
-    <Onboarding onDone={refresh} />
+    <Onboarding
+      onSaved={() => onHasSkills(true)}
+      onDone={(savedAny) => (savedAny && onFirstSkillsSaved ? onFirstSkillsSaved() : refresh())}
+    />
   ) : (
     <MySkills skills={state.skills} onChanged={refresh} fetchPath={fetchPath} />
   )

@@ -10,8 +10,14 @@ import { GoalView } from './GoalView'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; goal: Goal | null }
 
+type Props = {
+  fetchProfileSkills: FetchProfileSkills
+  /** Called instead of showing the goal, once the first one is saved. */
+  onFirstGoalSaved: () => void
+}
+
 /** The editor while there is no goal, then the saved goal until the user edits it. */
-export function GoalPage({ fetchProfileSkills }: { fetchProfileSkills: FetchProfileSkills }) {
+export function GoalPage({ fetchProfileSkills, onFirstGoalSaved }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
   /** Set while the saved goal is being edited. */
   const [draft, setDraft] = useState<Draft>()
@@ -48,6 +54,7 @@ export function GoalPage({ fetchProfileSkills }: { fetchProfileSkills: FetchProf
       initial={draft ?? EMPTY_DRAFT}
       method={goal ? 'PUT' : 'POST'}
       onSaved={(saved) => {
+        if (!goal) return onFirstGoalSaved()
         setState({ status: 'loaded', goal: saved })
         setDraft(undefined)
       }}
