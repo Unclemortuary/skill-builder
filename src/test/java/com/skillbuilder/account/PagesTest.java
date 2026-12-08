@@ -47,7 +47,7 @@ class PagesTest extends AccountHttpTest {
         assertThat(files).anyMatch(file -> file.endsWith(".js")).anyMatch(file -> file.endsWith(".css"));
 
         List<String> paths = Stream.concat(
-                Stream.of("/", "/index.html", "/goal", "/login/confirm?token=any"),
+                Stream.of("/", "/index.html", "/goal", "/learning", "/login/confirm?token=any"),
                 files.stream()).toList();
 
         assertThat(paths).allSatisfy(path ->

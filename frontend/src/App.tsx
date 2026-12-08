@@ -1,11 +1,13 @@
 import { BrowserRouter, NavLink, Outlet, Route, Routes } from 'react-router'
 import { ConfirmPage, HomePage } from './features/account'
 import { GoalPage } from './features/goal'
+import { LearningPage } from './features/learning'
 import { ProfilePage } from './features/profile'
 
 const PAGES = [
   { path: '/', name: 'My skills' },
   { path: '/goal', name: 'Goal' },
+  { path: '/learning', name: 'Learning' },
 ]
 
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
         >
           <Route path="/" element={<ProfilePage />} />
           <Route path="/goal" element={<GoalPage />} />
+          <Route path="/learning" element={<LearningPage />} />
         </Route>
         <Route path="/login/confirm" element={<ConfirmPage />} />
       </Routes>
