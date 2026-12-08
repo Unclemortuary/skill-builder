@@ -1,72 +1,32 @@
 package com.skillbuilder.goal;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandlers;
-import java.security.SecureRandom;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.crypto.spec.SecretKeySpec;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** POST /api/goal/preview, with the catalog, roles and stacks of the migrations. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
-// Closes the application together with the database container
-@DirtiesContext
-class GoalPreviewApiTest {
-
-    private static final String PREVIEW = "/api/goal/preview";
-    private static final byte[] KEY = randomKey();
+class GoalPreviewApiTest extends GoalHttpTest {
 
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine");
-
-    private final HttpClient client = HttpClient.newHttpClient();
-
-    @LocalServerPort
-    private int port;
-
-    @Autowired
-    private JdbcClient jdbc;
-
-    @DynamicPropertySource
-    static void signingKey(DynamicPropertyRegistry registry) {
-        registry.add("skillbuilder.jwt-key", () -> Base64.getEncoder().encodeToString(KEY));
-    }
 
     @Test
     void addsTheParentsOfAPickedSkillAndSaysWhatNeedsEachSkill() throws Exception {
@@ -218,7 +178,7 @@ class GoalPreviewApiTest {
     void answers401WithoutASession() throws Exception {
         String csrfToken = UUID.randomUUID().toString();
 
-        HttpResponse<String> response = send(request()
+        HttpResponse<String> response = send(anonymousRequest(PREVIEW)
                 .header("Cookie", "XSRF-TOKEN=" + csrfToken)
                 .header("X-XSRF-TOKEN", csrfToken)
                 .POST(BodyPublishers.ofString(picks("[]", "[]", "[113]"))));
@@ -228,34 +188,11 @@ class GoalPreviewApiTest {
 
     @Test
     void answers403WithoutTheCsrfToken() throws Exception {
-        HttpResponse<String> response = send(request()
+        HttpResponse<String> response = send(anonymousRequest(PREVIEW)
                 .header("Cookie", "session=" + newUser().session)
                 .POST(BodyPublishers.ofString(picks("[]", "[]", "[113]"))));
 
         assertThat(response.statusCode()).isEqualTo(403);
-    }
-
-    /** A signed-in account. Signing in itself is covered by the account tests. */
-    private class User {
-
-        private final UUID id = UUID.randomUUID();
-        private final String session = sessionJwt(id);
-
-        HttpResponse<String> preview(String body) throws IOException, InterruptedException {
-            String csrfToken = UUID.randomUUID().toString();
-            return send(request()
-                    .header("Cookie", "session=" + session + "; XSRF-TOKEN=" + csrfToken)
-                    .header("X-XSRF-TOKEN", csrfToken)
-                    .POST(BodyPublishers.ofString(body)));
-        }
-    }
-
-    private User newUser() {
-        User user = new User();
-        jdbc.sql("insert into accounts (id, email) values (?, ?)")
-                .params(user.id, user.id + "@example.com")
-                .update();
-        return user;
     }
 
     /** The picks of a new user. */
@@ -282,19 +219,6 @@ class GoalPreviewApiTest {
         return rows;
     }
 
-    private HttpRequest.Builder request() {
-        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + PREVIEW))
-                .header("Content-Type", "application/json");
-    }
-
-    private HttpResponse<String> send(HttpRequest.Builder request) throws IOException, InterruptedException {
-        return client.send(request.build(), BodyHandlers.ofString());
-    }
-
-    private static JsonNode json(String text) {
-        return JsonMapper.shared().readTree(text);
-    }
-
     private static List<String> skillNames(HttpResponse<String> response) {
         return json(response.body()).get("skills").values().stream()
                 .map(skill -> skill.get("name").stringValue())
@@ -304,22 +228,5 @@ class GoalPreviewApiTest {
     private static void assertProblem(HttpResponse<String> response) {
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.headers().firstValue("content-type")).contains("application/problem+json");
-    }
-
-    private static String sessionJwt(UUID accountId) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(accountId.toString())
-                .issuedAt(Instant.now())
-                .expiresAt(Instant.now().plusSeconds(300))
-                .build();
-        return NimbusJwtEncoder.withSecretKey(new SecretKeySpec(KEY, "HmacSHA256")).build()
-                .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
-                .getTokenValue();
-    }
-
-    private static byte[] randomKey() {
-        byte[] key = new byte[32];
-        new SecureRandom().nextBytes(key);
-        return key;
     }
 }

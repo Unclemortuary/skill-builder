@@ -2,7 +2,7 @@ import { requireSession } from '../../api/http'
 
 export type Skill = { id: number; name: string }
 
-export type RoleOrStack = { id: string; name: string }
+export type RoleOrStack = { id: string; name: string; skillIds: number[] }
 
 async function fetchList<T>(path: string): Promise<T[]> {
   const response = await fetch(path).then(requireSession)
