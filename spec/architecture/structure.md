@@ -14,8 +14,12 @@ skill-builder/
 │   │   ├── SecurityConfig.java         # one-time token, JWT cookie, CSRF
 │   │   ├── JwtCookie.java              # issue, read, clear
 │   │   ├── LoginLinkSender.java
-│   │   └── AccountController.java      # current user
-│   ├── catalog/                        # read-only, in memory, no tables
+│   │   ├── AccountController.java      # current user
+│   │   ├── AccountService.java         # creates and loads accounts
+│   │   ├── AccountRepository.java
+│   │   ├── Account.java
+│   │   └── AccountProperties.java      # settings: app URL, JWT key, cookie, link file
+│   ├── catalog/                        
 │   │   ├── SkillCatalog.java           # skills tree, parent closure
 │   │   ├── RoleStackMatcher.java       # hand-written maps, fuzzy match
 │   │   ├── Skill.java

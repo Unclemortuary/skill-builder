@@ -21,13 +21,47 @@ User is not aware at all about Java stack, so explain your decisions keeping tha
 
     One gotcha to watch for: if your `.gitignore` ignores all `*.jar` files, it can accidentally exclude wrapper files used by some build tools on a fresh clone, so check your ignore rules early.
 </best-practice>
+</example>
 
-# Planning and architecture
-Enforce TDD - either ask user to write the tests before the implementation or come up with the tests first, validate them with user and go on with implementation.
+# Architecture and testing
+Enforce TDD - write the tests before the implementation.
 
 Tests should not depend on each other, they also should not depend on execution order.
 
 Frontend should not be covered by the unit tests
+
+Skip exotic test cases and focus on real blockers
+
+<example>
+<context>
+    Account creation feature when user submits an email. Agent performs code review to find integration bugs
+</context>
+
+<anti-pattern>
+    Agent reports: A rare invisible character (NUL) in an email causes a server error instead of a normal rejection.
+</anti-pattern>
+
+<best-practice>
+    Agent reports: Blank page lockout (the serious one): a stale or invalid login cookie blocks every page, including sign-in, for up to 7 days. 
+</best-practice>
+</example>
+
+# User facing messages
+Never expose implementation details and rules to UI
+<example>
+<context>
+    Sign in page markup implementation
+</context>
+
+<anti-pattern>
+    Paragraph text: Enter your email. If you are new, this creates your account.
+</anti-pattern>
+
+<best-practice>
+    Paragraph text: Enter your email.
+</best-practice>
+</example>
+
 
 # Issues
 When creating or refining a feature issue, follow `.github/ISSUE_TEMPLATE/feature.md`.

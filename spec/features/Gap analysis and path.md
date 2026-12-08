@@ -2,7 +2,7 @@
 
 Prerequisite: skills profile, goal
 
-As a user I want to see the gaps between my goal and my current skills. These gaps become my set of learning set of skills. Once system analysis and suggestion is ready I can remove or add some skills.
+As a user I want to see the gaps between my goal and my current skills. These gaps become my set of learning set of skills. Once system analysis and suggestion is ready I can remove or add some skills before the final goal is saved.
 
 Solution:
 - The feature is available on the Goal page after skills profile and goal are saved
@@ -16,5 +16,5 @@ Solution:
 - If goal contains a stack (checked by a fuzzy text match) the skills are taken from a hand-written predefined stack to skill map
 
 Edge cases:
-- Mandatory skill removals are not allowed
+- Mandatory skill (a parent of a skill that is still in the goal) removals are not allowed
 - It should not be possible to save empty goal

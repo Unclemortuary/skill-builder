@@ -32,4 +32,3 @@
 ## Testing
 - JUnit
 - Testcontainers (PostgreSQL)
-- Vitest

@@ -127,3 +127,27 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Agent's role:** I asked for a husky hook and an alternative if husky was a poor fit. The agent suggested this setup and listed the test cases, I approved them before implementation.
 - **Commits:** 
 - **Looking back:**
+
+### D5. Give up on Sign up screen, use plain script instead
+
+- **When:** day 2
+- **Area:** interface
+- **Context:** the way account is created in the system for the first time
+- **Options considered:** Sign up page with future possibility to send emails
+- **Choice:** just plain script
+- **Why:** after agent had implemented the feature it turned out that Sign up screen is redundant, since plain login script can create accounts as well
+- **Agent's role:** I asked agent to implement first issue, after which he started to dig into very specific cases about sign in, which took a lot of time and context
+- **Commits:** 
+- **Looking back:**
+
+### D6. Consider multiple features optional
+
+- **When:** day 2
+- **Area:** specification
+- **Context:** many features outside 5 core mentioned in starter kit were considered as a must
+- **Options considered:** web search for learning materials, actions change log, account email sign in
+- **Choice:** focus only on core features like: pick skills, pick goal, change goal progress in Learning
+- **Why:** it's simply not enough time to go through all of these features
+- **Agent's role:** I asked agent to plan issue based on the spec. Once he presented me all the issues I realized that many of them has to become optional
+- **Commits:** 
+- **Looking back:**
