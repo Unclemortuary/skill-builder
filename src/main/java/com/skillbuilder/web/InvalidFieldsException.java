@@ -1,6 +1,7 @@
 package com.skillbuilder.web;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -17,11 +18,16 @@ public class InvalidFieldsException extends ErrorResponseException {
     }
 
     public static void throwIfAny(List<FieldError> errors) {
-        if (errors.isEmpty()) {
-            return;
+        if (!errors.isEmpty()) {
+            throw of(errors, Map.of());
         }
+    }
+
+    /** @param details further properties of the problem */
+    public static InvalidFieldsException of(List<FieldError> errors, Map<String, Object> details) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Some fields are not valid.");
         problem.setProperty("errors", errors);
-        throw new InvalidFieldsException(problem);
+        details.forEach(problem::setProperty);
+        return new InvalidFieldsException(problem);
     }
 }

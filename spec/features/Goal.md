@@ -13,7 +13,7 @@ Solution:
 - Agent can:
     - Analyze user's input (can be project description, role name at a company or without it, stack name) and match it to the list of skills
     - Agent can map free text user's description of a project to skills.
-- Goal is saved as the list of skills/roles/stacks + user's input summary (for ex. "I want to be able to build Android mobile apps"). The goal always contains all needed skills for the role/stack/project, skill profile has nothing to do with the goal. Gap analysis happens later as a diff between skills profile and goal.
+- Goal is saved as the list of skills/roles/stacks + user's input summary (for ex. "I want to be able to build Android mobile apps"). The goal contains all needed skills for the role/stack/project, user can remove or add additional skills. Skill profile has nothing to do with the goal. Gap analysis happens later as a diff between skills profile and goal.
 - 1 Goal per user. Created once, changed later
 
 Edge cases:
