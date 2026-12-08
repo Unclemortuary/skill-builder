@@ -2,6 +2,7 @@ package com.skillbuilder.profile;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashSet;
@@ -65,6 +66,7 @@ class ProfileAgent {
 
     private static final String ASK_QUESTION = "ask_question";
     private static final String REMINDER = "Continue: call ask_question or finish.";
+    private static final String PDF_ONLY_MESSAGE = "I attached a PDF.";
     private static final int MAX_YEARS = 50;
 
     private record SearchInput(String query) {
@@ -100,6 +102,11 @@ class ProfileAgent {
         this.tools = ToolDefinitions.read(resource("profile-agent/tools.json"));
     }
 
+    /** The time one turn may take. */
+    Duration turnTimeout() {
+        return runner.turnTimeout();
+    }
+
     /**
      * Runs one turn.
      *
@@ -133,13 +140,21 @@ class ProfileAgent {
                     userBlocks.add(ContentBlockParam.ofText(TextBlockParam.of(message.text())));
                 }
             } else {
-                messages.add(MessageParam.ofUserOfContentBlockParams(userBlocks));
+                messages.add(userMessage(userBlocks));
                 userBlocks = new ArrayList<>();
                 messages.add(MessageParam.ofAssistant(message.text()));
             }
         }
-        messages.add(MessageParam.ofUserOfContentBlockParams(userBlocks));
+        messages.add(userMessage(userBlocks));
         return messages;
+    }
+
+    /** A message must have content. One that is only a PDF sent later has none of its own, so it gets a line. */
+    private static MessageParam userMessage(List<ContentBlockParam> blocks) {
+        if (blocks.isEmpty()) {
+            blocks.add(ContentBlockParam.ofText(TextBlockParam.of(PDF_ONLY_MESSAGE)));
+        }
+        return MessageParam.ofUserOfContentBlockParams(blocks);
     }
 
     private static DocumentBlockParam document(byte[] pdf) {

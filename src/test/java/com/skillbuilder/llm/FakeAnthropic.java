@@ -59,6 +59,12 @@ public final class FakeAnthropic implements AutoCloseable {
             return new Reply(status, "{\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"boom\"}}", 0);
         }
 
+        /** What the real API answers to a message without content. */
+        static Reply invalidRequest() {
+            return new Reply(400, "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\","
+                    + "\"message\":\"messages: content must not be empty\"}}", 0);
+        }
+
         public Reply after(long millis) {
             return new Reply(status, body, millis);
         }
@@ -131,10 +137,26 @@ public final class FakeAnthropic implements AutoCloseable {
         server.stop(0);
     }
 
+    /** The real API refuses a message with no content, or with a text block that is empty. */
+    private static boolean hasEmptyContent(JsonNode request) {
+        for (JsonNode message : request.path("messages")) {
+            JsonNode content = message.path("content");
+            if (content.isString() ? content.asString().isEmpty() : content.isEmpty()) {
+                return true;
+            }
+            for (JsonNode block : content) {
+                if ("text".equals(block.path("type").asString()) && block.path("text").asString().isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void handle(HttpExchange exchange) throws IOException {
         JsonNode request = JSON.readTree(exchange.getRequestBody().readAllBytes());
         requests.add(request);
-        Reply reply = handler.apply(request);
+        Reply reply = hasEmptyContent(request) ? Reply.invalidRequest() : handler.apply(request);
         if (reply.delayMillis() > 0) {
             try {
                 Thread.sleep(reply.delayMillis());
