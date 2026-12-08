@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** A user's learning path, from the goal and the profile as they are now. */
 @Service
-class PathService {
+public class PathService {
 
     private final GoalService goals;
     private final ProfileService profile;
@@ -28,7 +28,7 @@ class PathService {
 
     /** Empty if the user has no goal. The goal and the profile are read from the same moment. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Optional<LearningPath> find(UUID accountId) {
+    public Optional<LearningPath> find(UUID accountId) {
         return goals.find(accountId).map(goal -> PathCalculator.calculate(
                 mapped(rolesAndStacks.roles(), goal.roles()),
                 mapped(rolesAndStacks.stacks(), goal.stacks()),

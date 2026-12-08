@@ -32,4 +32,11 @@ interface UserSkillRepository extends Repository<UserSkill, Integer> {
     @Modifying
     @Query("delete from user_skills where account_id = :accountId and skill_id = :skillId")
     boolean delete(UUID accountId, int skillId);
+
+    @Modifying
+    @Query("""
+            delete from user_skills
+            where account_id = :accountId and skill_id = :skillId and source = 'LEARNING'
+            """)
+    void deleteLearned(UUID accountId, int skillId);
 }

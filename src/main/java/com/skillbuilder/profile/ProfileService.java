@@ -68,6 +68,27 @@ public class ProfileService {
         return userSkills.delete(accountId, skillId);
     }
 
+    /**
+     * Adds a skill ticked on the learning path, as basic and without years. A skill that is already in
+     * the profile stays as it is.
+     */
+    @Transactional
+    public void addLearned(UUID accountId, int skillId) {
+        userSkills.insert(accountId, skillId, UserSkill.Level.BASIC, 0, UserSkill.Source.LEARNING);
+    }
+
+    /**
+     * Removes a skill that came from a tick and was not edited since. False if the skill stays because
+     * it was entered or edited on the profile. True otherwise, also if it was not in the profile.
+     */
+    @Transactional
+    public boolean removeLearned(UUID accountId, int skillId) {
+        userSkills.deleteLearned(accountId, skillId);
+        return userSkills.findByAccountId(accountId)
+                .stream()
+                .noneMatch(skill -> skill.skillId() == skillId && skill.source() == UserSkill.Source.PROFILE);
+    }
+
     private ProfileSkill withCatalogDetails(UserSkill userSkill) {
         Skill skill = catalog.find(userSkill.skillId()).orElseThrow();
         return new ProfileSkill(skill.id(), skill.name(), skill.parentId(), userSkill.level(), userSkill.years(),
