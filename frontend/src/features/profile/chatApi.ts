@@ -10,12 +10,16 @@ export type ChatMessage = { role: 'USER' | 'AGENT'; text: string; skills?: Draft
 /** NONE: the chat has not started. DONE: the assistant has finished. FAILED: the assistant stopped. */
 export type Chat = { status: 'NONE' | 'OPEN' | 'DONE' | 'FAILED'; fileName?: string; messages: ChatMessage[] }
 
-/** What the assistant sends during one turn. `unavailable` ends the chat. */
+/**
+ * What happens during one turn. `unavailable`: the assistant stopped for good, and the chat is over.
+ * `interrupted`: the connection broke before the turn ended. The chat is still open.
+ */
 export type TurnEvent =
   | { type: 'question'; text: string }
   | { type: 'skill'; skill: DraftItem }
   | { type: 'done'; text: string }
   | { type: 'unavailable' }
+  | { type: 'interrupted' }
 
 export const MAX_TEXT_LENGTH = 10_000
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -33,11 +37,15 @@ const REFUSALS: Record<number, string> = {
   413: 'The file is too large. Attach a PDF of up to 10 MB and 20 pages.',
   415: 'The file could not be read. Attach a PDF without a password.',
 }
+const STILL_REPLYING = 'The assistant is still replying. Try again in a moment.'
+const COULD_NOT_SEND = 'Could not send your message. Try again.'
 
 /**
- * Sends one message, and passes on the events of the turn as they arrive. A message that cannot be accepted,
- * but can be fixed, resolves to the text to show. Anything else that goes wrong, such as a limit being reached
- * or a broken connection, is reported as `unavailable`: the assistant has stopped.
+ * Sends one message, and passes on the events of the turn as they arrive.
+ *
+ * A message that was not taken, and can be sent again, resolves to the text to show. A chat that
+ * cannot go on, because it is finished or the assistant has reached its limit, ends with `unavailable`.
+ * A connection that breaks during the turn ends with `interrupted`.
  */
 export async function sendMessage(
   text: string,
@@ -47,14 +55,21 @@ export async function sendMessage(
   const form = new FormData()
   form.append('text', text)
   if (file) form.append('file', file)
+  let response: Response
+  try {
+    response = await send('POST', CHAT, form).then(requireSession)
+  } catch {
+    return COULD_NOT_SEND
+  }
+  if (!response.ok) {
+    const problem = await problemToShow(response)
+    if (problem) return problem
+    onEvent({ type: 'unavailable' })
+    return undefined
+  }
+
   let ended = false
   try {
-    const response = await send('POST', CHAT, form).then(requireSession)
-    if (!response.ok) {
-      const problem = REFUSALS[response.status]
-      if (problem) return problem
-      throw new Error(`Unexpected status ${response.status}`)
-    }
     for await (const { event, data } of readEvents(response)) {
       const parsed = turnEvent(event, data)
       if (!parsed) continue
@@ -62,9 +77,20 @@ export async function sendMessage(
       if (parsed.type !== 'skill') ended = true
     }
   } catch {
-    // The connection broke: the same as the assistant stopping
+    // The connection broke: reported below, like a stream that stops early
   }
-  if (!ended) onEvent({ type: 'unavailable' })
+  if (!ended) onEvent({ type: 'interrupted' })
+  return undefined
+}
+
+/** The text for a refusal that the user can answer by trying again, if it is one. */
+async function problemToShow(response: Response): Promise<string | undefined> {
+  if (REFUSALS[response.status]) return REFUSALS[response.status]
+  if (response.status >= 500) return COULD_NOT_SEND
+  // A turn that is still running, as opposed to the limit of the day
+  if (response.status === 429 && (await response.json().catch(() => null))?.reason === 'TURN_RUNNING') {
+    return STILL_REPLYING
+  }
   return undefined
 }
 

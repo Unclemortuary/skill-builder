@@ -6,6 +6,8 @@ import { LEVEL_NAMES } from './levels'
 import { ChatTranscript } from './ChatTranscript'
 import { MAX_FILE_BYTES, MAX_TEXT_LENGTH, sendMessage, type ChatMessage, type DraftItem } from './chatApi'
 
+const CONNECTION_LOST = 'The connection was lost. Send another message to continue.'
+
 /** How a chat ended. `stopped`: the assistant failed, and the chat is over without a closing message. */
 export type ChatEnd = { messages: ChatMessage[]; draft: DraftItem[]; stopped: boolean }
 
@@ -41,7 +43,7 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
     const received: DraftItem[] = []
     setMessages(transcript)
     // Set while the events arrive, which the compiler cannot follow
-    const result: { end?: ChatEnd } = {}
+    const result: { end?: ChatEnd; interrupted?: boolean } = {}
 
     const refusal = await sendMessage(message, file, (event) => {
       if (event.type === 'skill') {
@@ -56,8 +58,10 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
           draft: received,
           stopped: false,
         }
-      } else {
+      } else if (event.type === 'unavailable') {
         result.end = { messages: transcript, draft: received, stopped: true }
+      } else {
+        result.interrupted = true
       }
     })
 
@@ -67,11 +71,17 @@ export function OnboardingChat({ messages: initialMessages, fileName: initialFil
       setMessages(messages)
       setProblem(refusal)
     } else {
+      // The server has the message, so it is not kept in the box
       setText('')
       if (file) {
         setFileName(file.name)
         setFile(null)
         setFileInputKey(fileInputKey + 1)
+      }
+      if (result.interrupted) {
+        // What came before the break is not kept: the next message starts the turn anew
+        setDraft([])
+        setProblem(CONNECTION_LOST)
       }
     }
     setWaiting(false)
