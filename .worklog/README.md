@@ -151,3 +151,27 @@ Optional: known limitations, shortcuts you took because of the five-day window, 
 - **Agent's role:** I asked agent to plan issue based on the spec. Once he presented me all the issues I realized that many of them has to become optional
 - **Commits:** 
 - **Looking back:**
+
+### D7. Give up on test cases writer agent
+
+- **When:** day 2
+- **Area:** tooling
+- **Context:** set of agents that work on the implementation and testing
+- **Options considered:** implement features with or without dedicated test spec writer agent
+- **Choice:** delete the agent
+- **Why:** first run with this agent produced very excessive test cases, whereas the core functionality is already mentioned in the issues, so I decided to use Definition of Done from the issues directly to save time and tokens
+- **Agent's role:** None - agent just showed inefficiency of the approach I came up with initially
+- **Commits:** 
+- **Looking back:**
+
+### D8. Make catalog shared in the spec
+
+- **When:** day 2
+- **Area:** specification
+- **Context:** dependency graph with allowed imports
+- **Options considered:** keep initial idea (catalog is only reachable via profile or goal) or make catalog used by any other module
+- **Choice:** update spec and make catalog available
+- **Why:** catalog serves role and stack mappings which is very common utility and will likely be used by any module. No harm in making it available everywhere
+- **Agent's role:** After code review agent has spotted this inconsistency and suggested the move. I agreed after few clarification questions
+- **Commits:** 
+- **Looking back:**

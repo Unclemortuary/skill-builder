@@ -76,11 +76,12 @@ skill-builder/
 ## Dependencies
 
 ```
-learning ──> path ──> goal ────> catalog
-    │          └────> profile ──> catalog
+learning ──> path ──> goal
+    │          └────> profile
     └───────────────> profile
 profile, goal, learning ──> llm
 profile ┄┄ ProfileChanged event ┄┄> learning
+catalog is shared: any feature may use it.
 ```
 
 ## Rules
