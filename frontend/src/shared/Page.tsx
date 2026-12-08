@@ -8,8 +8,8 @@ export function Page({ children, actions }: { children: ReactNode; actions?: Rea
         <p className="shrink-0 font-semibold text-san-marino-900">Skill Builder</p>
         {actions}
       </header>
-      {/* Wider with a menu, which leaves the content next to it about as wide as without one */}
-      <main className="mx-auto max-w-xl px-6 py-12 has-[nav]:max-w-3xl">{children}</main>
+      {/* A narrow centred column, except with a menu, which starts at the left edge of the window */}
+      <main className="mx-auto max-w-xl px-6 py-12 has-[nav]:max-w-none">{children}</main>
     </div>
   )
 }

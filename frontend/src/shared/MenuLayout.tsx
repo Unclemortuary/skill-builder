@@ -8,8 +8,8 @@ const ITEM = 'rounded-md px-3 py-2 font-medium'
 /** A menu to the left of the content, or above it on a narrow screen. A disabled item is no link. */
 export function MenuLayout({ items, children }: { items: Item[]; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-8 sm:flex-row">
-      <nav className="flex shrink-0 flex-col gap-1 sm:w-40">
+    <div className="flex flex-col gap-8 sm:flex-row lg:gap-12">
+      <nav className="flex shrink-0 flex-col gap-1 sm:w-48">
         {items.map((item) =>
           item.enabled ? (
             <NavLink
@@ -28,7 +28,10 @@ export function MenuLayout({ items, children }: { items: Item[]; children: React
           ),
         )}
       </nav>
-      <div className="min-w-0 flex-1">{children}</div>
+      {/* Capped, so that lines stay readable on very large screens */}
+      <div data-wide className="min-w-0 max-w-5xl flex-1">
+        {children}
+      </div>
     </div>
   )
 }

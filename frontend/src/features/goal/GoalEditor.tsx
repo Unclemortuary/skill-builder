@@ -135,7 +135,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
           </div>
         </div>
         {needed && <SkillList skills={needed} onRemove={remove} />}
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           {!needed && !nothingPicked && (
             <Button loading={busy === 'showing'} onClick={show}>
               Show skills
