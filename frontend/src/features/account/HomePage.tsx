@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Button } from '../../shared/Button'
 import { Page } from '../../shared/Page'
+import { Skeleton } from '../../shared/Skeleton'
 import { useSpinDelay } from '../../shared/useSpinDelay'
 import { fetchAccount, type Account } from './api'
 import { SignedIn } from './SignedIn'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; account: Account | null }
 
-/** The account when signed in, otherwise that nobody is. */
-export function HomePage() {
+/** Shows the children to a signed in user, otherwise that nobody is. */
+export function HomePage({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const showSkeleton = useSpinDelay(state.status === 'loading')
+  const account = state.status === 'loaded' ? state.account : null
 
   const load = useCallback(() => {
     setState({ status: 'loading' })
@@ -23,7 +25,11 @@ export function HomePage() {
   useEffect(load, [load])
 
   return (
-    <Page>
+    <Page
+      actions={
+        account && <SignedIn account={account} onLoggedOut={() => setState({ status: 'loaded', account: null })} />
+      }
+    >
       {state.status === 'loading' && <Skeleton visible={showSkeleton} />}
       {state.status === 'failed' && (
         <>
@@ -34,22 +40,7 @@ export function HomePage() {
         </>
       )}
       {state.status === 'loaded' &&
-        (state.account ? (
-          <SignedIn account={state.account} onLoggedOut={() => setState({ status: 'loaded', account: null })} />
-        ) : (
-          <h1 className="text-2xl font-semibold">You are signed out</h1>
-        ))}
+        (account ? children : <h1 className="text-2xl font-semibold">You are signed out</h1>)}
     </Page>
-  )
-}
-
-/** Same heights as the signed in page: title, email and button. Takes its space even while invisible. */
-function Skeleton({ visible }: { visible: boolean }) {
-  return (
-    <div aria-hidden="true" className={visible ? 'animate-pulse' : 'invisible'}>
-      <div className="h-8 w-48 rounded bg-san-marino-100" />
-      <div className="mt-3 mb-6 h-6 rounded bg-san-marino-100" />
-      <div className="h-11 rounded-md bg-san-marino-100" />
-    </div>
   )
 }

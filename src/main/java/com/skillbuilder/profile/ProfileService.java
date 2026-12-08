@@ -1,0 +1,64 @@
+package com.skillbuilder.profile;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.skillbuilder.catalog.Skill;
+import com.skillbuilder.catalog.SkillCatalog;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** A user's skills. Expects skill ids that are in the catalog when adding. */
+@Service
+class ProfileService {
+
+    /** A profile skill together with its name and parent from the catalog. */
+    record ProfileSkill(int skillId, String name, Integer parentId, UserSkill.Level level, int years) {
+    }
+
+    private final UserSkillRepository userSkills;
+    private final SkillCatalog catalog;
+
+    ProfileService(UserSkillRepository userSkills, SkillCatalog catalog) {
+        this.userSkills = userSkills;
+        this.catalog = catalog;
+    }
+
+    /** Sorted by name. */
+    List<ProfileSkill> skills(UUID accountId) {
+        return userSkills.findByAccountId(accountId)
+                .stream()
+                .map(this::withCatalogDetails)
+                .sorted(Comparator.comparing(ProfileSkill::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    /** Adds this skill only, not its parents. Empty if it is already in the profile. */
+    @Transactional
+    Optional<ProfileSkill> add(UUID accountId, UserSkill skill) {
+        return userSkills.insert(accountId, skill.skillId(), skill.level(), skill.years())
+                ? Optional.of(withCatalogDetails(skill))
+                : Optional.empty();
+    }
+
+    /** Empty if the skill is not in the profile. */
+    @Transactional
+    Optional<ProfileSkill> update(UUID accountId, UserSkill skill) {
+        return userSkills.update(accountId, skill.skillId(), skill.level(), skill.years())
+                ? Optional.of(withCatalogDetails(skill))
+                : Optional.empty();
+    }
+
+    /** False if the skill is not in the profile. */
+    @Transactional
+    boolean remove(UUID accountId, int skillId) {
+        return userSkills.delete(accountId, skillId);
+    }
+
+    private ProfileSkill withCatalogDetails(UserSkill userSkill) {
+        Skill skill = catalog.find(userSkill.skillId()).orElseThrow();
+        return new ProfileSkill(skill.id(), skill.name(), skill.parentId(), userSkill.level(), userSkill.years());
+    }
+}
