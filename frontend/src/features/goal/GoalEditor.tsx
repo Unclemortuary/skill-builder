@@ -101,7 +101,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
       </p>
       <fieldset disabled={busy !== undefined}>
         <div className="space-y-4">
-          <label className="block">
+          <label className="block sm:max-w-64">
             <span className="mb-1 block text-sm font-medium">Summary</span>
             <textarea
               value={summary}
@@ -109,7 +109,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
               maxLength={2000}
               rows={3}
               placeholder="I want to build Android mobile apps"
-              className="w-full rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
+              className="w-full resize-y rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
             />
           </label>
           <div>
