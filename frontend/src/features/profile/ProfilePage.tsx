@@ -5,11 +5,12 @@ import { useSpinDelay } from '../../shared/useSpinDelay'
 import { fetchProfileSkills, type ProfileSkill } from './api'
 import { MySkills } from './MySkills'
 import { Onboarding } from './Onboarding'
+import type { FetchPath } from './removalWarning'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; skills: ProfileSkill[] }
 
 /** Onboarding while the profile is empty, the My skills page once it has a skill. */
-export function ProfilePage() {
+export function ProfilePage({ fetchPath }: { fetchPath: FetchPath }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const showSkeleton = useSpinDelay(state.status === 'loading')
 
@@ -50,6 +51,6 @@ export function ProfilePage() {
   return state.skills.length === 0 ? (
     <Onboarding onDone={refresh} />
   ) : (
-    <MySkills skills={state.skills} onChanged={refresh} />
+    <MySkills skills={state.skills} onChanged={refresh} fetchPath={fetchPath} />
   )
 }

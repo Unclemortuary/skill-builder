@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Button } from '../../shared/Button'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { RolePicker, SkillPicker, StackPicker } from '../catalog'
-import { previewGoal, saveGoal, type Goal } from './api'
+import { previewGoal, SAVE_FAILED, saveGoal, type Goal, type GoalSkill } from './api'
+import { learnedIfSkillsChange, type FetchProfileSkills } from './change'
 import type { Draft } from './draft'
 import { Picked } from './Picked'
 import { SkillList } from './SkillList'
@@ -13,13 +15,16 @@ type Props = {
   onSaved: (goal: Goal) => void
   /** Leaves the saved goal as it was. Absent while there is none. */
   onCancel?: () => void
+  fetchProfileSkills: FetchProfileSkills
 }
 
 /** Picking roles, stacks and skills, trimming the list of skills they need, and saving it. */
-export function GoalEditor({ initial, method, onSaved, onCancel }: Props) {
+export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSkills }: Props) {
   const [draft, setDraft] = useState(initial)
   const [busy, setBusy] = useState<'showing' | 'saving'>()
   const [problem, setProblem] = useState<string>()
+  /** Set while the user is asked whether to change the goal: the learned skills it still needs. */
+  const [stillLearned, setStillLearned] = useState<string[]>()
   const { summary, roles, stacks, skills, removedIds, needed } = draft
   const nothingPicked = roles.length + stacks.length + skills.length === 0
 
@@ -62,13 +67,27 @@ export function GoalEditor({ initial, method, onSaved, onCancel }: Props) {
     setBusy(undefined)
   }
 
+  async function store(skills: GoalSkill[]) {
+    setBusy('saving')
+    const result = await saveGoal(method, { summary, roles, stacks, skills })
+    if (typeof result !== 'string') return onSaved(result)
+    setProblem(result)
+    setBusy(undefined)
+  }
+
+  /** Saves straight away, unless it changes the skills of the saved goal. */
   async function save() {
     if (!needed) return
     setBusy('saving')
     setProblem(undefined)
-    const result = await saveGoal(method, { summary, roles, stacks, skills: needed })
-    if (typeof result !== 'string') return onSaved(result)
-    setProblem(result)
+    try {
+      // A first goal replaces nothing
+      const learned = method === 'PUT' ? await learnedIfSkillsChange(needed, fetchProfileSkills) : undefined
+      if (!learned) return await store(needed)
+      setStillLearned(learned)
+    } catch {
+      setProblem(SAVE_FAILED)
+    }
     setBusy(undefined)
   }
 
@@ -133,6 +152,23 @@ export function GoalEditor({ initial, method, onSaved, onCancel }: Props) {
         <p role="alert" className="mt-3 text-sm text-danger">
           {problem}
         </p>
+      )}
+      {needed && stillLearned && (
+        <ConfirmDialog
+          confirmLabel="Save"
+          onConfirm={() => {
+            setStillLearned(undefined)
+            store(needed)
+          }}
+          onCancel={() => setStillLearned(undefined)}
+        >
+          <p>Your current learning path will change.</p>
+          {stillLearned.length > 0 && (
+            <p>
+              You already know {stillLearned.map((name) => `'${name}'`).join(', ')}, they stay done in the new path.
+            </p>
+          )}
+        </ConfirmDialog>
       )}
     </>
   )

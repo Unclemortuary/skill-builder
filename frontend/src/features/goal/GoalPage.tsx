@@ -3,6 +3,7 @@ import { Button } from '../../shared/Button'
 import { Skeleton } from '../../shared/Skeleton'
 import { useSpinDelay } from '../../shared/useSpinDelay'
 import { fetchGoal, type Goal } from './api'
+import type { FetchProfileSkills } from './change'
 import { EMPTY_DRAFT, type Draft } from './draft'
 import { GoalEditor } from './GoalEditor'
 import { GoalView } from './GoalView'
@@ -10,7 +11,7 @@ import { GoalView } from './GoalView'
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; goal: Goal | null }
 
 /** The editor while there is no goal, then the saved goal until the user edits it. */
-export function GoalPage() {
+export function GoalPage({ fetchProfileSkills }: { fetchProfileSkills: FetchProfileSkills }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   /** Set while the saved goal is being edited. */
   const [draft, setDraft] = useState<Draft>()
@@ -51,6 +52,7 @@ export function GoalPage() {
         setDraft(undefined)
       }}
       onCancel={goal ? () => setDraft(undefined) : undefined}
+      fetchProfileSkills={fetchProfileSkills}
     />
   )
 }

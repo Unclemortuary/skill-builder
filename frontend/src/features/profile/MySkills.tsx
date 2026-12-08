@@ -1,23 +1,26 @@
 import { useState } from 'react'
 import { Button } from '../../shared/Button'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { SkillPicker, type Skill } from '../catalog'
 import { addSkill, removeSkill, updateSkill, type Entry, type ProfileSkill } from './api'
 import { EntryFields } from './EntryFields'
 import { LEVEL_NAMES, NEW_ENTRY } from './levels'
+import { removalWarning, type FetchPath } from './removalWarning'
 
 type Props = {
   skills: ProfileSkill[]
   /** Reloads the skills after one was added, changed or removed. */
   onChanged: () => Promise<void>
+  fetchPath: FetchPath
 }
 
-export function MySkills({ skills, onChanged }: Props) {
+export function MySkills({ skills, onChanged, fetchPath }: Props) {
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">My skills</h1>
       <ul className="mb-8 space-y-3">
         {skills.map((skill) => (
-          <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} />
+          <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} fetchPath={fetchPath} />
         ))}
       </ul>
       <AddSkill excludedIds={skills.map((skill) => skill.skillId)} onChanged={onChanged} />
@@ -26,10 +29,12 @@ export function MySkills({ skills, onChanged }: Props) {
 }
 
 /** One skill of the profile, either shown or being edited. */
-function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () => Promise<void> }) {
+function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { skill: ProfileSkill }) {
   const [entry, setEntry] = useState<Entry>()
   const [busy, setBusy] = useState<'saving' | 'removing'>()
   const [problem, setProblem] = useState<string>()
+  /** Set while the user is asked whether to remove the skill. */
+  const [warning, setWarning] = useState<string>()
 
   async function run(action: 'saving' | 'removing', request: () => Promise<string | undefined>) {
     setBusy(action)
@@ -40,6 +45,18 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
       setEntry(undefined)
     }
     setProblem(failure)
+    setBusy(undefined)
+  }
+
+  const remove = () => run('removing', () => removeSkill(skill.skillId))
+
+  /** Removes straight away, unless there is something to warn about first. */
+  async function askToRemove() {
+    setBusy('removing')
+    setProblem(undefined)
+    const message = await removalWarning(skill, fetchPath)
+    if (!message) return remove()
+    setWarning(message)
     setBusy(undefined)
   }
 
@@ -74,11 +91,7 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
                 </Button>
               </div>
               <div>
-                <Button
-                  variant="secondary"
-                  loading={busy === 'removing'}
-                  onClick={() => run('removing', () => removeSkill(skill.skillId))}
-                >
+                <Button variant="secondary" loading={busy === 'removing'} onClick={askToRemove}>
                   Remove
                 </Button>
               </div>
@@ -108,6 +121,18 @@ function SkillItem({ skill, onChanged }: { skill: ProfileSkill; onChanged: () =>
           </p>
         )}
       </fieldset>
+      {warning && (
+        <ConfirmDialog
+          confirmLabel="Remove"
+          onConfirm={() => {
+            setWarning(undefined)
+            remove()
+          }}
+          onCancel={() => setWarning(undefined)}
+        >
+          <p>{warning}</p>
+        </ConfirmDialog>
+      )}
     </li>
   )
 }

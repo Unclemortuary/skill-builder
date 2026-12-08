@@ -12,6 +12,8 @@ export type Goal = { summary: string | null; roles: Choice[]; stacks: Choice[]; 
 
 const GOAL = '/api/goal'
 
+export const SAVE_FAILED = 'Could not save your goal. Try again.'
+
 /** Every skill that a goal made of these picks needs. Saves nothing. */
 export async function previewGoal(picks: Picks): Promise<GoalSkill[]> {
   const response = await send('POST', '/api/goal/preview', picks).then(requireSession)
@@ -57,5 +59,5 @@ export async function saveGoal(
   } catch {
     // No answer from the server: same message as any other failure
   }
-  return 'Could not save your goal. Try again.'
+  return SAVE_FAILED
 }
