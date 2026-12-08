@@ -19,7 +19,7 @@ export function MySkills({ skills, onChanged, fetchPath }: Props) {
     <>
       <h1 className="mb-2 text-2xl font-semibold">My skills</h1>
       <p className="mb-6 text-san-marino-800">Here is what you bring with you. Keep it up to date as you grow.</p>
-      <ul className="mb-8 space-y-3">
+      <ul className="mb-8 max-w-control space-y-3">
         {skills.map((skill) => (
           <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} fetchPath={fetchPath} />
         ))}
@@ -165,7 +165,7 @@ function AddSkill({ excludedIds, onChanged }: { excludedIds: number[]; onChanged
     <fieldset disabled={saving}>
       <SkillPicker excludedIds={excludedIds} onPick={choose} />
       {chosen && (
-        <div className="mt-3 rounded-md border border-san-marino-200 p-4">
+        <div className="mt-3 max-w-control rounded-md border border-san-marino-200 p-4">
           <h2 className="mb-3 font-semibold">{chosen.skill.name}</h2>
           <EntryFields entry={chosen.entry} onChange={(entry) => setChosen({ ...chosen, entry })} />
           <div className="mt-3 flex justify-end gap-2">

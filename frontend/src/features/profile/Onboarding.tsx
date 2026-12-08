@@ -59,7 +59,7 @@ export function Onboarding({ onSaved, onDone }: Props) {
         />
         {picked.length > 0 && (
           <>
-            <ul className="my-6 space-y-3">
+            <ul className="my-6 max-w-control space-y-3">
               {picked.map(({ skill, entry, problem }) => (
                 <li key={skill.id} className="rounded-md border border-san-marino-200 p-4">
                   <div className="mb-3 flex items-center justify-between gap-3">

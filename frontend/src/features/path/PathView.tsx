@@ -23,7 +23,7 @@ export function PathView({ groups, nextSkillId, profileSkillIds, savingId, faile
   return (
     <div className="space-y-8">
       {groups.map((group) => (
-        <section key={group.id}>
+        <section key={group.id} className="max-w-control">
           <h3 className="mb-3 font-semibold text-san-marino-900">{group.name}</h3>
           <ul className="space-y-3">
             {group.steps.map((step) => (

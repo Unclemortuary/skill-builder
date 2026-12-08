@@ -6,9 +6,8 @@ const FIELD =
 
 export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entry: Entry) => void }) {
   return (
-    // Stacked on a narrow screen, so that each field gets the whole width
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <label className="sm:max-w-64 sm:flex-1">
+    <div className="space-y-3">
+      <label className="block">
         <span className="mb-1 block text-sm font-medium">Level</span>
         <select
           value={entry.level}
@@ -22,7 +21,7 @@ export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entr
           ))}
         </select>
       </label>
-      <label className="sm:max-w-64 sm:flex-1">
+      <label className="block">
         <span className="mb-1 block text-sm font-medium">Years</span>
         <input
           type="number"

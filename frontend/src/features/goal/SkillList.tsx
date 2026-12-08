@@ -12,7 +12,7 @@ export function SkillList({ skills, onRemove }: Props) {
   const names = new Map(skills.map((skill) => [skill.skillId, skill.name]))
 
   return (
-    <section className="mt-8">
+    <section className="mt-8 max-w-control">
       <h2 className="mb-3 text-lg font-semibold">Skills you need</h2>
       <ul className="space-y-3">
         {skills.map((skill) => {

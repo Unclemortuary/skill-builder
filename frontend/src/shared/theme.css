@@ -30,6 +30,9 @@
 
   /* Not in the palette: menu items that cannot be opened yet. */
   --color-disabled: #858d99;
+
+  /* The width of fields, cards and skill groups (max-w-control). Narrower where there is less room. */
+  --container-control: 350px;
 }
 
 @layer base {

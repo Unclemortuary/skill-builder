@@ -101,7 +101,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
       </p>
       <fieldset disabled={busy !== undefined}>
         <div className="space-y-4">
-          <label className="block sm:max-w-64">
+          <label className="block max-w-control">
             <span className="mb-1 block text-sm font-medium">Summary</span>
             <textarea
               value={summary}

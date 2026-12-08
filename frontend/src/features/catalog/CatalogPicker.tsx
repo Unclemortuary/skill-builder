@@ -35,7 +35,7 @@ export function CatalogPicker<T extends Item>(props: Props<T>) {
 
   if (state.status === 'loading') {
     return (
-      <div aria-hidden="true" className={`sm:max-w-64 ${showSkeleton ? 'animate-pulse' : 'invisible'}`}>
+      <div aria-hidden="true" className={`max-w-control ${showSkeleton ? 'animate-pulse' : 'invisible'}`}>
         <div className="h-17 rounded-md bg-san-marino-100" />
       </div>
     )
@@ -55,7 +55,7 @@ export function CatalogPicker<T extends Item>(props: Props<T>) {
   }
 
   return (
-    <label className="block sm:max-w-64">
+    <label className="block max-w-control">
       <span className="mb-1 block text-sm font-medium">{label}</span>
       <select
         value=""
