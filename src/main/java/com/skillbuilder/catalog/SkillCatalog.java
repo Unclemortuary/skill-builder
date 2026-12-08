@@ -3,11 +3,14 @@ package com.skillbuilder.catalog;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.commons.text.similarity.DamerauLevenshteinDistance;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +20,13 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class SkillCatalog {
+
+    private static final int MAX_SEARCH_RESULTS = 10;
+    /** Shorter text is found only at the start of a name: "go" is inside MongoDB, and it is not Go. */
+    private static final int MIN_LENGTH_TO_FIND_INSIDE = 3;
+    private static final int MIN_LENGTH_FOR_TYPO = 5;
+    private static final DamerauLevenshteinDistance ONE_TYPO = new DamerauLevenshteinDistance(1);
+    private static final Pattern NOT_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{N}]+");
 
     private final List<Skill> skills;
     private final Map<Integer, Skill> byId;
@@ -42,6 +52,28 @@ public class SkillCatalog {
         return Optional.ofNullable(byId.get(id));
     }
 
+    /**
+     * The skills whose name matches free text, best first, at most ten. Case and punctuation do not
+     * matter: "nodejs" finds Node.js. An exact name comes first, then names that start with the text,
+     * then names that contain it, then names one typo away.
+     */
+    public List<Skill> search(String text) {
+        String wanted = normalized(text);
+        if (wanted.isEmpty()) {
+            return List.of();
+        }
+        record Match(Skill skill, int rank) {
+        }
+        // The skills come sorted by name, and sorting by rank keeps that order for equal ranks
+        return skills.stream()
+                .map(skill -> new Match(skill, rank(normalized(skill.name()), wanted)))
+                .filter(match -> match.rank() >= 0)
+                .sorted(Comparator.comparingInt(Match::rank))
+                .limit(MAX_SEARCH_RESULTS)
+                .map(Match::skill)
+                .toList();
+    }
+
     /** The parent, the parent's parent and so on, nearest first. Empty if there is no such skill. */
     public Optional<List<Skill>> ancestors(int id) {
         return find(id).map(this::ancestorsOf);
@@ -63,5 +95,26 @@ public class SkillCatalog {
             }
         }
         return List.copyOf(line.subList(1, line.size()));
+    }
+
+    /** 0 is best, -1 is no match. */
+    private static int rank(String name, String wanted) {
+        if (name.equals(wanted)) {
+            return 0;
+        }
+        if (name.startsWith(wanted)) {
+            return 1;
+        }
+        if (wanted.length() >= MIN_LENGTH_TO_FIND_INSIDE && name.contains(wanted)) {
+            return 2;
+        }
+        if (wanted.length() >= MIN_LENGTH_FOR_TYPO && ONE_TYPO.apply(name, wanted) == 1) {
+            return 3;
+        }
+        return -1;
+    }
+
+    private static String normalized(String text) {
+        return NOT_LETTER_OR_DIGIT.matcher(text.toLowerCase(Locale.ROOT)).replaceAll("");
     }
 }

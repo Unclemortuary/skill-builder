@@ -64,6 +64,46 @@ class SkillCatalogTest {
     }
 
     @Test
+    void searchesByNameIgnoringCaseAndPunctuation() {
+        assertThat(catalog.search("nodejs")).extracting(Skill::name).containsExactly("Node.js");
+        assertThat(catalog.search("SPRINGBOOT")).extracting(Skill::name).containsExactly("Spring Boot");
+    }
+
+    @Test
+    void searchPutsAnExactNameBeforeNamesThatOnlyStartWithIt() {
+        assertThat(catalog.search("java")).extracting(Skill::name).containsExactly("Java", "JavaScript");
+        assertThat(catalog.search("react")).extracting(Skill::name)
+                .containsExactlyInAnyOrder("React.js", "React Native");
+    }
+
+    @Test
+    void searchFindsPartOfAName() {
+        assertThat(catalog.search("postgres")).extracting(Skill::name).containsExactly("PostgreSQL");
+    }
+
+    @Test
+    void searchToleratesOneTypo() {
+        assertThat(catalog.search("Pytohn")).extracting(Skill::name).containsExactly("Python");
+    }
+
+    @Test
+    void searchDoesNotFindShortTextInsideOtherNames() {
+        // "go" is inside MongoDB, but only names that start with it count
+        assertThat(catalog.search("go")).extracting(Skill::name).containsExactly("Golang", "Google Cloud");
+    }
+
+    @Test
+    void searchFindsNothingForASkillThatIsNotThere() {
+        assertThat(catalog.search("Rust")).isEmpty();
+        assertThat(catalog.search("  ")).isEmpty();
+    }
+
+    @Test
+    void searchReturnsAtMostTenSkills() {
+        assertThat(catalog.search("e")).hasSizeLessThanOrEqualTo(10);
+    }
+
+    @Test
     void refusesASkillThatIsItsOwnParent() {
         setParent(JAVASCRIPT, JAVASCRIPT);
 
