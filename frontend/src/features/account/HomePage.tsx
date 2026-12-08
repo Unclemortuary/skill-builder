@@ -8,7 +8,7 @@ import { SignedIn } from './SignedIn'
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; account: Account | null }
 
-/** Shows the children to a signed in user, otherwise that nobody is. */
+/** Shows the children to a signed in user, otherwise how to sign in. */
 export function HomePage({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const showSkeleton = useSpinDelay(state.status === 'loading')
@@ -40,7 +40,16 @@ export function HomePage({ children }: { children: ReactNode }) {
         </>
       )}
       {state.status === 'loaded' &&
-        (account ? children : <h1 className="text-2xl font-semibold">You are signed out</h1>)}
+        (account ? (
+          children
+        ) : (
+          <>
+            <h1 className="mb-4 text-2xl font-semibold">You are signed out</h1>
+            <p className="text-san-marino-800">
+              To sign in, run <code>scripts/login-link.sh</code> with your email and open the link it prints.
+            </p>
+          </>
+        ))}
     </Page>
   )
 }
