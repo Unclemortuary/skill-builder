@@ -167,7 +167,7 @@ public class GoalService {
                         goal.summary(),
                         choices(chosen(rolesAndStacks.roles(), Set.copyOf(goals.roleIds(accountId)))),
                         choices(chosen(rolesAndStacks.stacks(), Set.copyOf(goals.stackIds(accountId)))),
-                        describe(goals.skillIds(accountId)),
+                        describe(withParents(goals.skillIds(accountId))),
                         goal.createdAt(),
                         goal.updatedAt()));
     }
