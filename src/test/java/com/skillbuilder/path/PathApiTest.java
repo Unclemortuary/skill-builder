@@ -129,6 +129,21 @@ class PathApiTest {
         assertThat(other.path().statusCode()).isEqualTo(404);
     }
 
+    /** As after a catalog change that gives a skill of a saved goal a parent the goal does not have. */
+    @Test
+    void showsAParentThatTheSavedGoalLacks() throws Exception {
+        User user = new User();
+        user.saveGoal(NODE_GOAL);
+        jdbc.sql("delete from goal_skills where account_id = ? and skill_id = 7").param(user.id).update();
+
+        HttpResponse<String> response = user.path();
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(json(response.body()).get("groups").get(0).get("steps").values())
+                .extracting(step -> step.get("name").stringValue())
+                .containsExactly("JavaScript", "Node.js");
+    }
+
     /** Of the steps of the only group. */
     private List<Boolean> learned(User user) throws IOException, InterruptedException {
         JsonNode steps = json(user.path().body()).get("groups").get(0).get("steps");

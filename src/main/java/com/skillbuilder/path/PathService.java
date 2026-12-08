@@ -3,9 +3,11 @@ package com.skillbuilder.path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import com.skillbuilder.catalog.RoleStackMatcher;
 import com.skillbuilder.catalog.Skill;
+import com.skillbuilder.catalog.SkillCatalog;
 import com.skillbuilder.goal.GoalService;
 import com.skillbuilder.profile.ProfileService;
 import org.springframework.stereotype.Service;
@@ -19,11 +21,13 @@ class PathService {
     private final GoalService goals;
     private final ProfileService profile;
     private final RoleStackMatcher rolesAndStacks;
+    private final SkillCatalog catalog;
 
-    PathService(GoalService goals, ProfileService profile, RoleStackMatcher rolesAndStacks) {
+    PathService(GoalService goals, ProfileService profile, RoleStackMatcher rolesAndStacks, SkillCatalog catalog) {
         this.goals = goals;
         this.profile = profile;
         this.rolesAndStacks = rolesAndStacks;
+        this.catalog = catalog;
     }
 
     /** Empty if the user has no goal. The goal and the profile are read from the same moment. */
@@ -32,10 +36,21 @@ class PathService {
         return goals.find(accountId).map(goal -> PathCalculator.calculate(
                 mapped(rolesAndStacks.roles(), goal.roles()),
                 mapped(rolesAndStacks.stacks(), goal.stacks()),
-                goal.skills().stream()
-                        .map(skill -> new Skill(skill.skillId(), skill.name(), skill.parentId()))
-                        .toList(),
+                withAncestors(goal.skills()),
                 profile.skillIds(accountId)));
+    }
+
+    /**
+     * The skills of the goal and all their ancestors in the catalog, each once. A saved goal can lack an
+     * ancestor if the catalog changed after it was saved.
+     */
+    private List<Skill> withAncestors(List<GoalService.GoalSkill> goalSkills) {
+        return goalSkills.stream()
+                .flatMap(goalSkill -> Stream.concat(
+                        Stream.of(catalog.find(goalSkill.skillId()).orElseThrow()),
+                        catalog.ancestors(goalSkill.skillId()).orElseThrow().stream()))
+                .distinct()
+                .toList();
     }
 
     /** The chosen roles or stacks with the skills mapped to them. */
