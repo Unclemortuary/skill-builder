@@ -26,7 +26,7 @@ public class SkillCatalog {
     private static final int MIN_LENGTH_TO_FIND_INSIDE = 3;
     private static final int MIN_LENGTH_FOR_TYPO = 5;
     private static final DamerauLevenshteinDistance ONE_TYPO = new DamerauLevenshteinDistance(1);
-    private static final Pattern NOT_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{N}]+");
+    private static final Pattern NOT_PART_OF_A_NAME = Pattern.compile("[^\\p{L}\\p{N}+#]+");
 
     private final List<Skill> skills;
     private final Map<Integer, Skill> byId;
@@ -54,8 +54,8 @@ public class SkillCatalog {
 
     /**
      * The skills whose name matches free text, best first, at most ten. Case and punctuation do not
-     * matter: "nodejs" finds Node.js. An exact name comes first, then names that start with the text,
-     * then names that contain it, then names one typo away.
+     * matter: "nodejs" finds Node.js. Only + and # are kept, so that C# and C++ stay apart. An exact name
+     * comes first, then names that start with the text, then names that contain it, then names one typo away.
      */
     public List<Skill> search(String text) {
         String wanted = normalized(text);
@@ -115,6 +115,6 @@ public class SkillCatalog {
     }
 
     private static String normalized(String text) {
-        return NOT_LETTER_OR_DIGIT.matcher(text.toLowerCase(Locale.ROOT)).replaceAll("");
+        return NOT_PART_OF_A_NAME.matcher(text.toLowerCase(Locale.ROOT)).replaceAll("");
     }
 }

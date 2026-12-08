@@ -77,6 +77,12 @@ class SkillCatalogTest {
     }
 
     @Test
+    void searchKeepsPlusAndHashSoThatCSharpAndCPlusPlusAreNotTheSame() {
+        assertThat(catalog.search("C#")).extracting(Skill::name).containsExactly("C#");
+        assertThat(catalog.search("c++")).extracting(Skill::name).containsExactly("C++");
+    }
+
+    @Test
     void searchFindsPartOfAName() {
         assertThat(catalog.search("postgres")).extracting(Skill::name).containsExactly("PostgreSQL");
     }
