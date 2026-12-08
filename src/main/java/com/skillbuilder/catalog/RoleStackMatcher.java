@@ -26,10 +26,10 @@ import static java.util.Map.entry;
  * its words found in the text.
  */
 @Service
-class RoleStackMatcher {
+public class RoleStackMatcher {
 
     /** @param skillIds in the order of the mapping */
-    record Entry(String id, String name, List<Integer> skillIds) {
+    public record Entry(String id, String name, List<Integer> skillIds) {
     }
 
     /** Best match first. */
@@ -119,12 +119,12 @@ class RoleStackMatcher {
     }
 
     /** Every role, sorted by name. */
-    List<Entry> roles() {
+    public List<Entry> roles() {
         return roles;
     }
 
     /** Every stack, sorted by name. */
-    List<Entry> stacks() {
+    public List<Entry> stacks() {
         return stacks;
     }
 

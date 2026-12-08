@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.UUID;
 
 import com.skillbuilder.catalog.SkillCatalog;
+import com.skillbuilder.web.InvalidFieldsException;
+import com.skillbuilder.web.InvalidFieldsException.FieldError;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,9 +43,6 @@ class ProfileController {
         this.catalog = catalog;
     }
 
-    private record FieldError(String field, String message) {
-    }
-
     @GetMapping("/api/profile/skills")
     List<ProfileService.ProfileSkill> skills(@AuthenticationPrincipal Jwt jwt) {
         return profile.skills(accountId(jwt));
@@ -58,7 +55,7 @@ class ProfileController {
         Integer skillId = catalogSkillId(body, errors);
         UserSkill.Level level = level(body, errors);
         Integer years = years(body, errors);
-        rejectIfAny(errors);
+        InvalidFieldsException.throwIfAny(errors);
 
         return profile.add(accountId(jwt), new UserSkill(skillId, level, years))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
@@ -71,7 +68,7 @@ class ProfileController {
         List<FieldError> errors = new ArrayList<>();
         UserSkill.Level level = level(body, errors);
         Integer years = years(body, errors);
-        rejectIfAny(errors);
+        InvalidFieldsException.throwIfAny(errors);
 
         return profile.update(accountId(jwt), new UserSkill(skillId, level, years))
                 .orElseThrow(ProfileController::notInProfile);
@@ -124,15 +121,5 @@ class ProfileController {
 
     private static boolean isInt(JsonNode value) {
         return value.isIntegralNumber() && value.canConvertToInt();
-    }
-
-    /** A 400 problem detail that lists the failing fields under "errors". */
-    private static void rejectIfAny(List<FieldError> errors) {
-        if (errors.isEmpty()) {
-            return;
-        }
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Some fields are not valid.");
-        problem.setProperty("errors", errors);
-        throw new ErrorResponseException(HttpStatus.BAD_REQUEST, problem, null);
     }
 }
