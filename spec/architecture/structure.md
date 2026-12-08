@@ -57,7 +57,7 @@ skill-builder/
 │       └── SpaForwardController.java
 ├── src/main/resources/
 │   ├── application.yaml
-│   ├── catalog/                        # skills.json, roles.json, stacks.json
+│   ├── catalog/                        # skills.json
 │   └── db/migration/
 ├── src/test/java/com/skillbuilder/     # mirrors the packages above
 └── frontend/                           # builds into target/classes/static

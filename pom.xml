@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <commons-text.version>1.15.0</commons-text.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
     </properties>
 
@@ -45,6 +46,12 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <!-- Spots typos when matching free text to roles and stacks -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>${commons-text.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
