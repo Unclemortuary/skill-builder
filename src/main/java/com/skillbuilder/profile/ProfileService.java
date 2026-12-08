@@ -3,7 +3,9 @@ package com.skillbuilder.profile;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.skillbuilder.catalog.Skill;
 import com.skillbuilder.catalog.SkillCatalog;
@@ -12,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** A user's skills. Expects skill ids that are in the catalog when adding. */
 @Service
-class ProfileService {
+public class ProfileService {
 
     /** A profile skill together with its name and parent from the catalog. */
     record ProfileSkill(int skillId, String name, Integer parentId, UserSkill.Level level, int years) {
@@ -33,6 +35,14 @@ class ProfileService {
                 .map(this::withCatalogDetails)
                 .sorted(Comparator.comparing(ProfileSkill::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    /** The ids of the user's skills, whatever their level. */
+    public Set<Integer> skillIds(UUID accountId) {
+        return userSkills.findByAccountId(accountId)
+                .stream()
+                .map(UserSkill::skillId)
+                .collect(Collectors.toSet());
     }
 
     /** Adds this skill only, not its parents. Empty if it is already in the profile. */

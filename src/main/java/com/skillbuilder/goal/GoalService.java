@@ -22,14 +22,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** A user's goal, and what a goal made of the user's picks needs. Expects ids that exist. */
 @Service
-class GoalService {
+public class GoalService {
 
     /** A chosen role or stack. */
-    record Choice(String id, String name) {
+    public record Choice(String id, String name) {
     }
 
     /** @param mandatoryFor the other skills of the goal that this one must be learned for, by ascending id */
-    record GoalSkill(int skillId, String name, Integer parentId, List<Integer> mandatoryFor) {
+    public record GoalSkill(int skillId, String name, Integer parentId, List<Integer> mandatoryFor) {
     }
 
     record Preview(List<Choice> roles, List<Choice> stacks, List<GoalSkill> skills) {
@@ -39,7 +39,7 @@ class GoalService {
     record Draft(String summary, Set<String> roleIds, Set<String> stackIds, Set<Integer> skillIds) {
     }
 
-    record SavedGoal(String summary, List<Choice> roles, List<Choice> stacks, List<GoalSkill> skills,
+    public record SavedGoal(String summary, List<Choice> roles, List<Choice> stacks, List<GoalSkill> skills,
             Instant createdAt, Instant updatedAt) {
     }
 
@@ -109,7 +109,7 @@ class GoalService {
 
     /** Empty if the user has no goal. All parts are read from the same moment, even during a change. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Optional<SavedGoal> find(UUID accountId) {
+    public Optional<SavedGoal> find(UUID accountId) {
         return read(accountId);
     }
 
@@ -167,7 +167,7 @@ class GoalService {
                         goal.summary(),
                         choices(chosen(rolesAndStacks.roles(), Set.copyOf(goals.roleIds(accountId)))),
                         choices(chosen(rolesAndStacks.stacks(), Set.copyOf(goals.stackIds(accountId)))),
-                        describe(goals.skillIds(accountId)),
+                        describe(withParents(goals.skillIds(accountId))),
                         goal.createdAt(),
                         goal.updatedAt()));
     }

@@ -84,6 +84,16 @@ class GoalApiTest extends GoalHttpTest {
         assertThat(skillIds(saved)).containsExactlyInAnyOrder(221, 7, 505, 33, 377, 26, 49, 163);
     }
 
+    /** As after a catalog change that gives a skill of a saved goal a parent the goal does not have. */
+    @Test
+    void returnsAParentThatTheSavedGoalLacks() throws Exception {
+        User user = newUser();
+        user.post(NEXT_JS);
+        jdbc.sql("delete from goal_skills where account_id = ? and skill_id = 7").param(user.id).update();
+
+        assertThat(skillIds(json(user.get().body()))).containsExactly(7, 33, 113);
+    }
+
     @Test
     void storesARepeatedIdOnce() throws Exception {
         User user = newUser();
