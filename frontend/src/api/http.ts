@@ -6,6 +6,16 @@ function csrfToken() {
 }
 
 /**
+ * For responses to requests that need a login. Once the login has ended, loads the page again,
+ * which shows that the user is signed out, and never resolves, so that no error appears meanwhile.
+ */
+export function requireSession(response: Response) {
+  if (response.status !== 401) return response
+  window.location.reload()
+  return new Promise<never>(() => {})
+}
+
+/**
  * POST, PUT and DELETE requests, which the server refuses without the CSRF token.
  * A form is sent as it is, any other body as JSON.
  */
