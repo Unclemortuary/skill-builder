@@ -13,7 +13,7 @@ export async function fetchAccount(): Promise<Account | null> {
 }
 
 async function signIn(token: string) {
-  const response = await send('POST', '/api/session', { token })
+  const response = await send('POST', '/api/session', new URLSearchParams({ token }))
   if (response.status === 401) return false
   if (!response.ok) throw unexpected(response)
   return true

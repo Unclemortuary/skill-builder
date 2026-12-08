@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../shared/Button'
 import { logOut, type Account } from './api'
 
+/** Who is signed in, and the way out. */
 export function SignedIn({ account, onLoggedOut }: { account: Account; onLoggedOut: () => void }) {
   const [leaving, setLeaving] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -19,17 +20,18 @@ export function SignedIn({ account, onLoggedOut }: { account: Account; onLoggedO
   }
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">You are signed in</h1>
-      <p className="mt-3 mb-6 break-all">{account.email}</p>
-      <Button loading={leaving} onClick={leave}>
-        Log out
-      </Button>
+    <div className="flex min-w-0 items-center gap-3 text-sm">
       {failed && (
-        <p role="alert" className="mt-3 text-sm text-danger">
+        <p role="alert" className="text-danger">
           Could not log out. Try again.
         </p>
       )}
-    </>
+      <p className="min-w-0 truncate">{account.email}</p>
+      <div className="shrink-0">
+        <Button variant="secondary" loading={leaving} onClick={leave}>
+          Log out
+        </Button>
+      </div>
+    </div>
   )
 }
