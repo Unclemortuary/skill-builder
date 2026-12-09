@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -67,7 +68,6 @@ class ProfileAgent {
     private static final String ASK_QUESTION = "ask_question";
     private static final String REMINDER = "Continue: call ask_question or finish.";
     private static final String PDF_ONLY_MESSAGE = "I attached a PDF.";
-    private static final int MAX_YEARS = 50;
 
     private record SearchInput(String query) {
     }
@@ -231,17 +231,17 @@ class ProfileAgent {
                 return ToolResult.error("The catalog has no skill with id " + input.skillId()
                         + ". Search the catalog for the id.");
             }
-            UserSkill.Level level = level(input.level());
-            if (level == null) {
-                return ToolResult.error("level must be BASIC, INTERMEDIATE, ADVANCED or EXPERT.");
+            Optional<UserSkill.Level> level = UserSkill.Level.parse(input.level());
+            if (level.isEmpty()) {
+                return ToolResult.error("level must be one of " + Arrays.toString(UserSkill.Level.values()) + ".");
             }
-            if (input.years() == null || input.years() < 0 || input.years() > MAX_YEARS) {
-                return ToolResult.error("years must be a whole number from 0 to " + MAX_YEARS + ".");
+            if (input.years() == null || !UserSkill.validYears(input.years())) {
+                return ToolResult.error("years must be a whole number from 0 to " + UserSkill.MAX_YEARS + ".");
             }
             if (!draftIds.add(skill.get().id())) {
                 return ToolResult.error(skill.get().name() + " is in the draft already.");
             }
-            DraftSkill added = new DraftSkill(skill.get().id(), skill.get().name(), skill.get().parentId(), level,
+            DraftSkill added = new DraftSkill(skill.get().id(), skill.get().name(), skill.get().parentId(), level.get(),
                     input.years());
             draft.add(added);
             onSkill.accept(added);
@@ -276,15 +276,6 @@ class ProfileAgent {
     }
 
     private record SkillLookup(int id, String name, Integer parentId) {
-    }
-
-    private static UserSkill.Level level(String name) {
-        for (UserSkill.Level level : UserSkill.Level.values()) {
-            if (level.name().equals(name)) {
-                return level;
-            }
-        }
-        return null;
     }
 
     /** The agent's message, then the note about the skills the catalog does not have. */
