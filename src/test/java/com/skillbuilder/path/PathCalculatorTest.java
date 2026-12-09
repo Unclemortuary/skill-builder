@@ -149,7 +149,7 @@ class PathCalculatorTest {
     @Test
     void ofEqualGroupsRolesComeBeforeStacksAndStacksBeforeSkills() {
         LearningPath path = PathCalculator.calculate(List.of(entry("zeta", PYTHON)), List.of(entry("beta", DOCKER)),
-                List.of(PYTHON, DOCKER, AWS), Set.of());
+                List.of(PYTHON, DOCKER, AWS), Set.of(), Set.of());
 
         assertThat(shown(path)).containsExactly(
                 "role:zeta: Python",
@@ -161,7 +161,7 @@ class PathCalculatorTest {
     @Test
     void aGroupWhoseStepsAreAllShownEarlierIsDropped() {
         LearningPath path = PathCalculator.calculate(List.of(entry("cloud", DOCKER)), List.of(entry("tools", DOCKER)),
-                List.of(DOCKER), Set.of());
+                List.of(DOCKER), Set.of(), Set.of());
 
         assertThat(shown(path)).containsExactly("role:cloud: Docker");
     }
@@ -174,13 +174,51 @@ class PathCalculatorTest {
         assertThat(shown(path)).containsExactly("skill:13: Docker");
     }
 
+    @Test
+    void aTickedSkillDoesNotRaiseTheShareThatOrdersItsGroup() {
+        LearningPath path = pathWithTicks(List.of(), List.of(PYTHON, DJANGO, SQL, POSTGRESQL), SQL);
+
+        assertThat(shown(path)).containsExactly(
+                "skill:57: Python, Django",
+                "skill:14: SQL ✓, PostgreSQL");
+    }
+
+    @Test
+    void aTickedSkillStillCountsAsLeftWhenGroupsAreOrdered() {
+        // Neither group has a profile skill, and Docker has the least in it
+        LearningPath path = pathWithTicks(List.of(entry("fullstack", NEXT, TYPESCRIPT)),
+                List.of(JAVASCRIPT, NODE, NEXT, TYPESCRIPT, DOCKER), JAVASCRIPT, NODE, NEXT, TYPESCRIPT);
+
+        assertThat(shown(path)).containsExactly(
+                "skill:13: Docker",
+                "role:fullstack: JavaScript ✓, Node.js ✓, TypeScript ✓, Next.js ✓");
+    }
+
+    @Test
+    void aTickedSkillDoesNotMoveASharedParentToAnotherGroup() {
+        LearningPath path = pathWithTicks(List.of(), List.of(JAVASCRIPT, NODE, NEXT, TYPESCRIPT), NEXT);
+
+        assertThat(shown(path)).containsExactly(
+                "skill:26: JavaScript, TypeScript",
+                "skill:113: Node.js, Next.js ✓");
+    }
+
     private static Entry entry(String id, Skill... skills) {
         return new Entry(id, id, List.of(skills).stream().map(Skill::id).toList());
     }
 
+    /** The learned skills were all added in the skills profile. */
     private static LearningPath path(List<Entry> roles, List<Skill> goal, Skill... learned) {
-        return PathCalculator.calculate(roles, List.of(), goal,
-                List.of(learned).stream().map(Skill::id).collect(Collectors.toSet()));
+        return PathCalculator.calculate(roles, List.of(), goal, ids(learned), ids(learned));
+    }
+
+    /** The learned skills were all ticked on the Learning page. */
+    private static LearningPath pathWithTicks(List<Entry> roles, List<Skill> goal, Skill... ticked) {
+        return PathCalculator.calculate(roles, List.of(), goal, ids(ticked), Set.of());
+    }
+
+    private static Set<Integer> ids(Skill... skills) {
+        return List.of(skills).stream().map(Skill::id).collect(Collectors.toSet());
     }
 
     /** One line per group, as in the issue: its id and its steps, with a tick on the learned ones. */

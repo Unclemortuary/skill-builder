@@ -35,7 +35,8 @@ public class PathService {
                 goal.skills().stream()
                         .map(skill -> new Skill(skill.skillId(), skill.name(), skill.parentId()))
                         .toList(),
-                profile.skillIds(accountId)));
+                profile.skillIds(accountId),
+                profile.skillIdsAddedInProfile(accountId)));
     }
 
     /** The chosen roles or stacks with the skills mapped to them. */
