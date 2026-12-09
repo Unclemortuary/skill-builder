@@ -9,7 +9,7 @@
 
 ## LLM
 - Anthropic Java SDK (`anthropic-java` 3.17.0)
-- Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+- Claude Haiku 5.5 (`claude-haiku-5-5`)
 - Native PDF input for attachments
 - Built-in web search tool for learning materials
 

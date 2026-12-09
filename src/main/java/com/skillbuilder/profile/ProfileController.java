@@ -2,6 +2,7 @@ package com.skillbuilder.profile;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,7 +32,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 class ProfileController {
 
-    private static final int MAX_YEARS = 50;
     /** Only a number matches, so anything else in this place is a 404. */
     private static final String SKILL_PATH = "/api/profile/skills/{skillId:\\d+}";
 
@@ -101,10 +101,9 @@ class ProfileController {
 
     private static UserSkill.Level level(JsonNode body, List<FieldError> errors) {
         JsonNode value = body.path("level");
-        for (UserSkill.Level level : UserSkill.Level.values()) {
-            if (value.isString() && level.name().equals(value.stringValue())) {
-                return level;
-            }
+        Optional<UserSkill.Level> level = value.isString() ? UserSkill.Level.parse(value.stringValue()) : Optional.empty();
+        if (level.isPresent()) {
+            return level.get();
         }
         errors.add(new FieldError("level", "Must be one of " + Arrays.toString(UserSkill.Level.values()) + "."));
         return null;
@@ -112,10 +111,10 @@ class ProfileController {
 
     private static Integer years(JsonNode body, List<FieldError> errors) {
         JsonNode value = body.path("years");
-        if (isInt(value) && value.intValue() >= 0 && value.intValue() <= MAX_YEARS) {
+        if (isInt(value) && UserSkill.validYears(value.intValue())) {
             return value.intValue();
         }
-        errors.add(new FieldError("years", "Must be a whole number from 0 to " + MAX_YEARS + "."));
+        errors.add(new FieldError("years", "Must be a whole number from 0 to " + UserSkill.MAX_YEARS + "."));
         return null;
     }
 

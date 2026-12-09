@@ -24,10 +24,10 @@ Run all commands in the project folder.
 Create `.env`, which holds the local secrets and is ignored by Git. This command fills it with random values and leaves an existing `.env` alone:
 
 ```
-[ -f .env ] || { echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"; echo "JWT_KEY=$(openssl rand -base64 32)"; } > .env
+[ -f .env ] || { echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"; echo "JWT_KEY=$(openssl rand -base64 32)"; echo "ANTHROPIC_API_KEY="; } > .env
 ```
 
-[`.env.example`](.env.example) describes the values.
+[`.env.example`](.env.example) describes the values. The command leaves `ANTHROPIC_API_KEY` empty: put your Anthropic API key after the `=` to switch on the onboarding assistant.
 
 ### Start the app
 
