@@ -1,0 +1,17 @@
+# Reviewed false positives in agent-logs: placeholders, code snippets, a made-up example and random image data.
+agent-logs/06f5430e-6c28-4225-924b-5c185412f24b/subagents/agent-aab2f05c74e87be10.jsonl:generic-password:121
+agent-logs/86f1fe0d-a920-45f4-994c-086dce096257.jsonl:generic-password:78
+agent-logs/bc71d326-0c07-4a05-8e7f-c2700d85aa2c/subagents/agent-ab57f77811916e7f2.jsonl:brave-search-api-key:87
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579.jsonl:generic-password:611
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:105
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:132
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:219
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:229
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:231
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:233
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:356
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:358
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:377
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:87
+agent-logs/da8bb97c-a243-4b5a-b892-246728967579/subagents/agent-a2bfe54c579ab1144.jsonl:generic-password:92
+agent-logs/f85891a2-1289-43fb-9662-63c1cb28b221/subagents/agent-aa700375089d1a6c7.jsonl:generic-password:30
