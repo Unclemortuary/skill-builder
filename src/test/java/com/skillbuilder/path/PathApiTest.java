@@ -119,6 +119,19 @@ class PathApiTest {
     }
 
     @Test
+    void putsTheGroupWithMoreOfItsSkillsInTheProfileFirst() throws Exception {
+        User user = new User();
+        // Of the role only Java is kept, of the stack only TypeScript
+        user.saveGoal("{\"roleIds\": [\"java-developer\"], \"stackIds\": [\"t3\"], \"skillIds\": [56, 7, 26]}");
+
+        user.addSkill(7);
+
+        assertThat(json(user.path().body()).get("groups").values())
+                .extracting(group -> group.get("id").stringValue())
+                .containsExactly("stack:t3", "role:java-developer");
+    }
+
+    @Test
     void usesOnlyTheUsersOwnGoalAndProfile() throws Exception {
         User user = new User();
         user.saveGoal(NODE_GOAL);

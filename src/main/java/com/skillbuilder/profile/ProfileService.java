@@ -46,6 +46,15 @@ public class ProfileService {
                 .collect(Collectors.toSet());
     }
 
+    /** The ids of the skills entered or edited on the profile, without those only ticked on the learning path. */
+    public Set<Integer> skillIdsAddedInProfile(UUID accountId) {
+        return userSkills.findByAccountId(accountId)
+                .stream()
+                .filter(skill -> skill.source() == UserSkill.Source.PROFILE)
+                .map(UserSkill::skillId)
+                .collect(Collectors.toSet());
+    }
+
     /** Adds this skill only, not its parents. Empty if it is already in the profile. */
     @Transactional
     Optional<ProfileSkill> add(UUID accountId, UserSkill skill) {

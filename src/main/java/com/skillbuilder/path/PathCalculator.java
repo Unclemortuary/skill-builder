@@ -18,23 +18,26 @@ import com.skillbuilder.catalog.Skill;
 /**
  * Splits the skills of a goal into ordered groups: one per role and stack, and one per line of skills
  * that no role or stack covers. Each skill is shown once, in the first group that has it.
+ *
+ * <p>The order of the groups counts only the skills added in the skills profile, so that ticking and
+ * unticking steps moves nothing.
  */
 final class PathCalculator {
 
     /** A group before the skills shown by earlier groups are taken out of it. */
-    private record Candidate(String id, LearningPath.Type type, String name, Set<Skill> members, long learned) {
+    private record Candidate(String id, LearningPath.Type type, String name, Set<Skill> members, long inProfile) {
 
-        long unlearned() {
-            return members.size() - learned;
+        long notInProfile() {
+            return members.size() - inProfile;
         }
     }
 
-    /** The higher share of learned members first, compared without rounding: a/b > c/d if a*d > c*b. */
-    private static final Comparator<Candidate> HIGHER_SHARE_LEARNED = (one, other) ->
-            Long.compare(other.learned() * one.members().size(), one.learned() * other.members().size());
+    /** The higher share of members in the profile first, compared without rounding: a/b > c/d if a*d > c*b. */
+    private static final Comparator<Candidate> HIGHER_SHARE_IN_PROFILE = (one, other) ->
+            Long.compare(other.inProfile() * one.members().size(), one.inProfile() * other.members().size());
 
-    private static final Comparator<Candidate> GROUP_ORDER = HIGHER_SHARE_LEARNED
-            .thenComparingLong(Candidate::unlearned)
+    private static final Comparator<Candidate> GROUP_ORDER = HIGHER_SHARE_IN_PROFILE
+            .thenComparingLong(Candidate::notInProfile)
             .thenComparing(Candidate::type)
             .thenComparing(Candidate::name, String.CASE_INSENSITIVE_ORDER)
             .thenComparing(Candidate::id);
@@ -42,23 +45,26 @@ final class PathCalculator {
     /** Every skill of the goal with its ancestors, nearest first. */
     private final Map<Skill, List<Skill>> ancestors;
     private final Set<Integer> learned;
+    private final Set<Integer> addedInProfile;
 
-    private PathCalculator(Collection<Skill> goalSkills, Set<Integer> learned) {
+    private PathCalculator(Collection<Skill> goalSkills, Set<Integer> learned, Set<Integer> addedInProfile) {
         Map<Integer, Skill> byId = goalSkills.stream().collect(Collectors.toMap(Skill::id, Function.identity()));
         this.ancestors = goalSkills.stream()
                 .collect(Collectors.toMap(Function.identity(), skill -> ancestorsOf(skill, byId)));
         this.learned = learned;
+        this.addedInProfile = addedInProfile;
     }
 
     /**
      * @param roles the roles of the goal, each with all the skills mapped to it
      * @param stacks the stacks of the goal, in the same form
      * @param goalSkills the skills of the goal, with every ancestor of each
-     * @param learned the ids of the skills in the profile
+     * @param learned the ids of all skills in the profile, ticked ones included
+     * @param addedInProfile the ids of those added in the skills profile
      */
     static LearningPath calculate(List<Entry> roles, List<Entry> stacks, Collection<Skill> goalSkills,
-            Set<Integer> learned) {
-        return new PathCalculator(goalSkills, learned).calculate(roles, stacks);
+            Set<Integer> learned, Set<Integer> addedInProfile) {
+        return new PathCalculator(goalSkills, learned, addedInProfile).calculate(roles, stacks);
     }
 
     private static List<Skill> ancestorsOf(Skill skill, Map<Integer, Skill> byId) {
@@ -116,7 +122,8 @@ final class PathCalculator {
         Set<Skill> members = skills
                 .flatMap(skill -> Stream.concat(Stream.of(skill), ancestors.get(skill).stream()))
                 .collect(Collectors.toSet());
-        return new Candidate(id, type, name, members, members.stream().filter(this::isLearned).count());
+        long inProfile = members.stream().filter(skill -> addedInProfile.contains(skill.id())).count();
+        return new Candidate(id, type, name, members, inProfile);
     }
 
     /** Top-level skills first, then by name, so a parent always comes before its children. */

@@ -91,18 +91,18 @@ class LearningApiTest {
 
         HttpResponse<String> response = user.tick(JAVASCRIPT);
 
-        // The stack now has the higher share of learned skills, so it has moved to the front
+        // The tick does not move the stack ahead of the role, so the next step is still in the role
         assertThat(json(response.body())).isEqualTo(json("""
                 {"path": {"complete": false, "groups": [
+                    {"id": "role:java-developer", "type": "ROLE", "name": "Java Developer", "steps": [
+                        {"skillId": 56, "name": "Java", "parentId": null, "learned": false, "mandatoryFor": []}
+                    ]},
                     {"id": "stack:t3", "type": "STACK", "name": "T3", "steps": [
                         {"skillId": 7, "name": "JavaScript", "parentId": null, "learned": true, "mandatoryFor": [26]},
                         {"skillId": 26, "name": "TypeScript", "parentId": 7, "learned": false, "mandatoryFor": []}
-                    ]},
-                    {"id": "role:java-developer", "type": "ROLE", "name": "Java Developer", "steps": [
-                        {"skillId": 56, "name": "Java", "parentId": null, "learned": false, "mandatoryFor": []}
                     ]}
                 ]},
-                "nextStep": {"skillId": 26, "name": "TypeScript", "groupId": "stack:t3"}}
+                "nextStep": {"skillId": 56, "name": "Java", "groupId": "role:java-developer"}}
                 """));
     }
 
