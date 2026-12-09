@@ -95,7 +95,7 @@ export function OnboardingChat({
   return (
     <>
       <h1 className="mb-2 text-2xl font-semibold">Tell me about yourself</h1>
-      <p className="mb-6 text-san-marino-800">
+      <p className="mb-6 text-base-content/70">
         I'm glad you are here! Describe what you are already good at, and attach your CV as a PDF if you like.
       </p>
       <div className="max-w-xl">
@@ -107,9 +107,9 @@ export function OnboardingChat({
         {draft.length > 0 && (
           <ul aria-label="Your skills so far" className="mb-6 max-w-control space-y-2">
             {draft.map((item) => (
-              <li key={item.skillId} className="rounded-md border border-san-marino-200 px-4 py-3">
+              <li key={item.skillId} className="rounded-box border border-base-300 bg-base-200 px-4 py-3">
                 <span className="font-semibold">{item.name}</span>
-                <span className="text-san-marino-800">
+                <span className="text-base-content/70">
                   {' '}
                   · {LEVEL_NAMES[item.level]} · {item.years} {item.years === 1 ? 'year' : 'years'}
                 </span>
@@ -117,7 +117,7 @@ export function OnboardingChat({
             ))}
           </ul>
         )}
-        <div role="status" className="mb-6 flex h-6 items-center gap-3 text-san-marino-800">
+        <div role="status" className="mb-6 flex h-6 items-center gap-3 text-base-content/70">
           {showSpinner && (
             <>
               <Spinner />
@@ -133,11 +133,11 @@ export function OnboardingChat({
               onChange={(event) => setText(event.target.value)}
               rows={5}
               maxLength={MAX_TEXT_LENGTH}
-              className="w-full rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
+              className="textarea w-full"
             />
           </label>
           {fileName ? (
-            <p className="mb-3 text-sm text-san-marino-800">Attached: {fileName}</p>
+            <p className="mb-3 text-sm text-base-content/70">Attached: {fileName}</p>
           ) : (
             <label className="mb-3 block">
               <span className="mb-1 block text-sm font-medium">CV or other PDF (optional)</span>
@@ -146,12 +146,12 @@ export function OnboardingChat({
                 type="file"
                 accept="application/pdf"
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-san-marino-300 file:bg-white file:px-3 file:py-2"
+                className="file-input w-full"
               />
             </label>
           )}
           {problem && (
-            <p role="alert" className="mb-3 text-sm text-danger">
+            <p role="alert" className="mb-3 text-sm text-error">
               {problem}
             </p>
           )}

@@ -35,7 +35,7 @@ export function ConfirmPage() {
   return (
     <Page>
       {!problem && (
-        <div role="status" className="flex h-8 items-center gap-3 text-san-marino-800">
+        <div role="status" className="flex h-8 items-center gap-3 text-base-content/70">
           {showSpinner && (
             <>
               <Spinner />

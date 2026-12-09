@@ -1,6 +1,7 @@
 import { requireSession } from '../../api/http'
 
-export type Step = { skillId: number; name: string; learned: boolean }
+/** `parentId`: the skill to learn first, null if there is none. */
+export type Step = { skillId: number; name: string; parentId: number | null; learned: boolean }
 
 export type Group = { id: string; name: string; steps: Step[] }
 

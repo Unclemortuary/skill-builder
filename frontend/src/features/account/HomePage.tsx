@@ -33,7 +33,7 @@ export function HomePage({ children }: { children: ReactNode }) {
       {state.status === 'loading' && <Skeleton visible={showSkeleton} />}
       {state.status === 'failed' && (
         <>
-          <p role="alert" className="mb-6 text-danger">
+          <p role="alert" className="mb-6 text-error">
             Could not load the page.
           </p>
           <Button onClick={load}>Try again</Button>
@@ -45,7 +45,7 @@ export function HomePage({ children }: { children: ReactNode }) {
         ) : (
           <>
             <h1 className="mb-4 text-2xl font-semibold">You are signed out</h1>
-            <p className="text-san-marino-800">
+            <p className="text-base-content/70">
               To sign in, run <code>scripts/login-link.sh</code> with your email and open the link it prints.
             </p>
           </>

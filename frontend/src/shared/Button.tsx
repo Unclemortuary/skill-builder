@@ -3,9 +3,8 @@ import { Spinner } from './Spinner'
 import { useSpinDelay } from './useSpinDelay'
 
 const VARIANTS = {
-  primary: 'bg-primary text-white hover:bg-san-marino-800 disabled:bg-san-marino-200 disabled:text-san-marino-900',
-  secondary:
-    'border border-san-marino-300 bg-white text-san-marino-900 hover:bg-san-marino-50 disabled:bg-san-marino-100',
+  primary: 'btn-primary',
+  secondary: 'btn-outline border-base-300 hover:border-base-content/40 hover:bg-base-300',
 }
 
 type Props = {
@@ -25,7 +24,7 @@ export function Button({ children, loading = false, onClick, variant = 'primary'
       onClick={onClick}
       disabled={loading}
       aria-busy={loading}
-      className={`relative w-full sm:in-data-wide:w-auto cursor-pointer rounded-md px-4 py-2.5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-san-marino-800 disabled:cursor-wait ${VARIANTS[variant]}`}
+      className={`btn relative w-full sm:in-data-wide:w-auto disabled:cursor-wait ${VARIANTS[variant]}`}
     >
       {/* The label keeps its space under the spinner, so nothing moves */}
       <span className={showSpinner ? 'opacity-0' : undefined}>{children}</span>

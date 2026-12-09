@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Button } from '../../shared/Button'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
-import { SkillPicker, type Skill } from '../catalog'
-import { addSkill, removeSkill, updateSkill, type Entry, type ProfileSkill } from './api'
+import { removeSkill, updateSkill, type Entry, type ProfileSkill } from './api'
 import { EntryFields } from './EntryFields'
-import { LEVEL_NAMES, NEW_ENTRY } from './levels'
+import { LEVEL_NAMES } from './levels'
+import { PickedSkills } from './PickedSkills'
 import { removalWarning, type FetchPath } from './removalWarning'
 
 type Props = {
@@ -18,13 +18,14 @@ export function MySkills({ skills, onChanged, fetchPath }: Props) {
   return (
     <>
       <h1 className="mb-2 text-2xl font-semibold">My skills</h1>
-      <p className="mb-6 text-san-marino-800">Here is what you bring with you. Keep it up to date as you grow.</p>
+      <p className="mb-6 text-base-content/70">Here is what you bring with you. Keep it up to date as you grow.</p>
       <ul className="mb-8 max-w-control space-y-3">
         {skills.map((skill) => (
           <SkillItem key={skill.skillId} skill={skill} onChanged={onChanged} fetchPath={fetchPath} />
         ))}
       </ul>
-      <AddSkill excludedIds={skills.map((skill) => skill.skillId)} onChanged={onChanged} />
+      <h2 className="mb-3 text-lg font-semibold">Add skills</h2>
+      <PickedSkills excludedIds={skills.map((skill) => skill.skillId)} onSaved={onChanged} onDone={() => {}} />
     </>
   )
 }
@@ -67,13 +68,13 @@ function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { sk
   }
 
   return (
-    <li className="rounded-md border border-san-marino-200 p-4">
+    <li style={{ viewTransitionName: `profile-${skill.skillId}` }} className="card card-border border-base-300 bg-base-200 p-5">
       <fieldset disabled={busy !== undefined}>
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">{skill.name}</h2>
             {!entry && (
-              <p className="text-sm text-san-marino-800">
+              <p className="text-sm text-base-content/70">
                 {LEVEL_NAMES[skill.level]}, {skill.years} {skill.years === 1 ? 'year' : 'years'}
               </p>
             )}
@@ -117,7 +118,7 @@ function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { sk
           </div>
         )}
         {problem && (
-          <p role="alert" className="mt-3 text-sm text-danger">
+          <p role="alert" className="mt-3 text-sm text-error">
             {problem}
           </p>
         )}
@@ -135,58 +136,5 @@ function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { sk
         </ConfirmDialog>
       )}
     </li>
-  )
-}
-
-/** Picking one more skill, then its level and years. */
-function AddSkill({ excludedIds, onChanged }: { excludedIds: number[]; onChanged: () => Promise<void> }) {
-  const [chosen, setChosen] = useState<{ skill: Skill; entry: Entry }>()
-  const [saving, setSaving] = useState(false)
-  const [problem, setProblem] = useState<string>()
-
-  function choose(skill?: Skill) {
-    setChosen(skill && { skill, entry: NEW_ENTRY })
-    setProblem(undefined)
-  }
-
-  async function add({ skill, entry }: { skill: Skill; entry: Entry }) {
-    setSaving(true)
-    setProblem(undefined)
-    const failure = await addSkill(skill.id, entry)
-    if (!failure) {
-      await onChanged()
-      setChosen(undefined)
-    }
-    setProblem(failure)
-    setSaving(false)
-  }
-
-  return (
-    <fieldset disabled={saving}>
-      <SkillPicker excludedIds={excludedIds} onPick={choose} />
-      {chosen && (
-        <div className="mt-3 max-w-control rounded-md border border-san-marino-200 p-4">
-          <h2 className="mb-3 font-semibold">{chosen.skill.name}</h2>
-          <EntryFields entry={chosen.entry} onChange={(entry) => setChosen({ ...chosen, entry })} />
-          <div className="mt-3 flex justify-end gap-2">
-            <div>
-              <Button variant="secondary" onClick={() => choose()}>
-                Cancel
-              </Button>
-            </div>
-            <div>
-              <Button loading={saving} onClick={() => add(chosen)}>
-                Add
-              </Button>
-            </div>
-          </div>
-          {problem && (
-            <p role="alert" className="mt-3 text-sm text-danger">
-              {problem}
-            </p>
-          )}
-        </div>
-      )}
-    </fieldset>
   )
 }

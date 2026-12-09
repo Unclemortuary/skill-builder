@@ -9,18 +9,15 @@ type Props = {
 /** The messages of the chat, the assistant's on one side and the user's on the other. */
 export function ChatTranscript({ messages, fileName }: Props) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-1">
       {messages.map((message, index) => (
-        <li
-          key={index}
-          className={
-            message.role === 'USER'
-              ? 'ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-md bg-san-marino-100 px-4 py-3'
-              : 'mr-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-md border border-san-marino-200 px-4 py-3'
-          }
-        >
-          <span className="sr-only">{message.role === 'USER' ? 'You: ' : 'Assistant: '}</span>
-          {message.text === '' && fileName ? `Attached: ${fileName}` : message.text}
+        <li key={index} className={`chat ${message.role === 'USER' ? 'chat-end' : 'chat-start'}`}>
+          <div
+            className={`chat-bubble whitespace-pre-wrap ${message.role === 'USER' ? 'chat-bubble-secondary' : ''}`}
+          >
+            <span className="sr-only">{message.role === 'USER' ? 'You: ' : 'Assistant: '}</span>
+            {message.text === '' && fileName ? `Attached: ${fileName}` : message.text}
+          </div>
         </li>
       ))}
     </ul>

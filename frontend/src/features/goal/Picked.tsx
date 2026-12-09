@@ -1,10 +1,12 @@
 type Props<Id> = {
+  /** What was picked, such as 'role'. Keeps the items apart from those of other pickers. */
+  kind: string
   items: { id: Id; name: string }[]
   onRemove: (id: Id) => void
 }
 
 /** What has been picked from one picker, each with a way to take it back. */
-export function Picked<Id extends number | string>({ items, onRemove }: Props<Id>) {
+export function Picked<Id extends number | string>({ kind, items, onRemove }: Props<Id>) {
   if (items.length === 0) return null
 
   return (
@@ -12,14 +14,15 @@ export function Picked<Id extends number | string>({ items, onRemove }: Props<Id
       {items.map((item) => (
         <li
           key={item.id}
-          className="flex items-center gap-1 rounded-full border border-san-marino-200 bg-san-marino-50 py-1 pr-1 pl-3 text-sm"
+          style={{ viewTransitionName: `${kind}-${item.id}` }}
+          className="badge badge-lg badge-soft badge-secondary gap-1 pr-1"
         >
           {item.name}
           <button
             type="button"
             aria-label={`Remove ${item.name}`}
             onClick={() => onRemove(item.id)}
-            className="size-6 cursor-pointer rounded-full hover:bg-san-marino-200 focus-visible:outline-2 focus-visible:outline-san-marino-800 disabled:cursor-wait"
+            className="btn btn-ghost btn-circle btn-xs disabled:cursor-wait"
           >
             <span aria-hidden="true">×</span>
           </button>

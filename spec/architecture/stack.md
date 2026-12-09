@@ -25,6 +25,7 @@
 
 ## Frontend
 - React with TypeScript and Tailwind
+- daisyUI 5 (Tailwind plugin) for components and theme
 - Vite
 - Server-sent events for agent results
 - Built into Spring Boot static resources (single application)
