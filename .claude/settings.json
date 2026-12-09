@@ -12,12 +12,16 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "unslop@heydamir": true,
+    "daisyui@daisyui": true
+  },
   "extraKnownMarketplaces": {
     "heydamir": {
-      "source": { "source": "github", "repo": "heydamir/unslop" }
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop"
+      }
     }
-  },
-  "enabledPlugins": {
-    "unslop@heydamir": true
   }
 }
