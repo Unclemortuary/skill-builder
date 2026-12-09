@@ -48,3 +48,37 @@
   /* The width of fields, cards and skill groups (max-w-control). Narrower where there is less room. */
   --container-control: 36rem;
 }
+
+/* Changes animated with `animate`: short, and not at all for those who ask for less motion. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+/* Only the items that change move: the rest of the page does not fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The open skill picker stays on top and changes at once, so the items moving below never cover it. */
+::view-transition-group(skill-picker) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(skill-picker) {
+  display: none;
+}
+::view-transition-new(skill-picker) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

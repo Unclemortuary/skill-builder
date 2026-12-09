@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { animate } from '../../shared/animate'
 import { Button } from '../../shared/Button'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Spinner } from '../../shared/Spinner'
@@ -38,7 +39,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
   /** The list on screen belongs to the picks it was made from, so changing them asks for a new one. */
   function change(picks: Partial<Draft>) {
     const next = { ...draft, ...picks }
-    setDraft(next)
+    animate(() => setDraft(next))
     show(next)
   }
 
@@ -46,12 +47,14 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
   const stillRemoved = (pickedIds: number[]) => removedIds.filter((id) => !pickedIds.includes(id))
 
   function remove(skillId: number) {
-    setDraft({
-      ...draft,
-      skills: skills.filter((skill) => skill.id !== skillId),
-      removedIds: [...removedIds, skillId],
-      needed: needed?.filter((skill) => skill.skillId !== skillId),
-    })
+    animate(() =>
+      setDraft({
+        ...draft,
+        skills: skills.filter((skill) => skill.id !== skillId),
+        removedIds: [...removedIds, skillId],
+        needed: needed?.filter((skill) => skill.skillId !== skillId),
+      }),
+    )
     setProblem(undefined)
   }
 
@@ -72,16 +75,18 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
       })
       if (request !== requests.current) return
       // Skills removed meanwhile count as well
-      setDraft((current) => {
-        // A removed skill returns only if one that stays needs it
-        const kept = preview.filter(
-          (skill) =>
-            !current.removedIds.includes(skill.skillId) ||
-            skill.mandatoryFor.some((id) => !current.removedIds.includes(id)),
-        )
-        const keptIds = kept.map((skill) => skill.skillId)
-        return { ...current, needed: kept, removedIds: current.removedIds.filter((id) => !keptIds.includes(id)) }
-      })
+      animate(() =>
+        setDraft((current) => {
+          // A removed skill returns only if one that stays needs it
+          const kept = preview.filter(
+            (skill) =>
+              !current.removedIds.includes(skill.skillId) ||
+              skill.mandatoryFor.some((id) => !current.removedIds.includes(id)),
+          )
+          const keptIds = kept.map((skill) => skill.skillId)
+          return { ...current, needed: kept, removedIds: current.removedIds.filter((id) => !keptIds.includes(id)) }
+        }),
+      )
     } catch {
       if (request !== requests.current) return
       setDraft((current) => ({ ...current, needed: undefined }))
@@ -140,21 +145,21 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
               excludedIds={roles.map((role) => role.id)}
               onPick={(role) => change({ roles: [...roles, role], removedIds: stillRemoved(role.skillIds) })}
             />
-            <Picked items={roles} onRemove={(id) => change({ roles: roles.filter((role) => role.id !== id) })} />
+            <Picked kind="role" items={roles} onRemove={(id) => change({ roles: roles.filter((role) => role.id !== id) })} />
           </div>
           <div>
             <StackPicker
               excludedIds={stacks.map((stack) => stack.id)}
               onPick={(stack) => change({ stacks: [...stacks, stack], removedIds: stillRemoved(stack.skillIds) })}
             />
-            <Picked items={stacks} onRemove={(id) => change({ stacks: stacks.filter((stack) => stack.id !== id) })} />
+            <Picked kind="stack" items={stacks} onRemove={(id) => change({ stacks: stacks.filter((stack) => stack.id !== id) })} />
           </div>
           <div>
             <SkillPicker
               excludedIds={skills.map((skill) => skill.id)}
               onPick={(skill) => change({ skills: [...skills, skill], removedIds: stillRemoved([skill.id]) })}
             />
-            <Picked items={skills} onRemove={(id) => change({ skills: skills.filter((skill) => skill.id !== id) })} />
+            <Picked kind="skill" items={skills} onRemove={(id) => change({ skills: skills.filter((skill) => skill.id !== id) })} />
           </div>
         </div>
         {needed && (

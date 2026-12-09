@@ -68,7 +68,7 @@ function SkillItem({ skill, onChanged, fetchPath }: Omit<Props, 'skills'> & { sk
   }
 
   return (
-    <li className="card card-border border-base-300 bg-base-200 p-5">
+    <li style={{ viewTransitionName: `profile-${skill.skillId}` }} className="card card-border border-base-300 bg-base-200 p-5">
       <fieldset disabled={busy !== undefined}>
         <div className="flex items-center justify-between gap-3">
           <div>

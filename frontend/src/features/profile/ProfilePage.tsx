@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { animate } from '../../shared/animate'
 import { Button } from '../../shared/Button'
 import { Skeleton } from '../../shared/Skeleton'
 import { useSpinDelay } from '../../shared/useSpinDelay'
@@ -27,7 +28,7 @@ export function ProfilePage({ fetchPath, onHasSkills, onFirstSkillsSaved }: Prop
     () =>
       fetchProfileSkills().then(
         (skills) => {
-          setState({ status: 'loaded', skills })
+          animate(() => setState({ status: 'loaded', skills }))
           onHasSkills(skills.length > 0)
         },
         () => setState({ status: 'failed' }),

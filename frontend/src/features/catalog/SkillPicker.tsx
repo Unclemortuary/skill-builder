@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { fetchSkills, type CatalogSkill, type Skill } from './api'
 import { Loaded } from './Loaded'
 
@@ -22,6 +22,17 @@ function Columns({ skills, excludedIds, onPick }: Props & { skills: CatalogSkill
   /** The skills opened one after the other, each showing its sub-skills in the next column. */
   const [path, setPath] = useState<number[]>([])
   const panelId = useId()
+  const picker = useRef<HTMLDivElement>(null)
+
+  // A click anywhere else closes the columns
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!picker.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [open])
 
   const childrenOf = (parentId: number | null) => skills.filter((skill) => skill.parentId === parentId)
   // A skill stays in its column while it or one of its sub-skills can still be picked
@@ -39,24 +50,30 @@ function Columns({ skills, excludedIds, onPick }: Props & { skills: CatalogSkill
   const columns = [null, ...openPath].map((parent) => ({ parent, skills: offeredChildren(parent?.id ?? null) }))
 
   return (
-    <div>
+    <div
+      ref={picker}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setOpen(false)
+      }}
+      className="relative max-w-control"
+    >
       <span className="mb-1 block text-sm font-medium">Add a skill</span>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="select w-full max-w-control cursor-pointer text-start"
+        className="select w-full cursor-pointer text-start"
       >
         Choose a skill
       </button>
       {open && (
+        // Over the content below, at least as wide as the field
         <div
           id={panelId}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setOpen(false)
-          }}
-          className="mt-2 rounded-box border border-base-300 bg-base-200"
+          // Kept steady and on top while the items below animate (see theme.css)
+          style={{ viewTransitionName: 'skill-picker' }}
+          className="absolute top-full left-0 z-20 mt-2 w-full max-w-[calc(100vw-3rem)] rounded-box border border-base-300 bg-base-200 shadow-xl transition-[opacity,translate] duration-150 starting:-translate-y-1 starting:opacity-0 sm:w-max sm:min-w-full"
         >
           <div className="flex items-center justify-between gap-3 border-b border-base-300 px-3">
             <nav aria-label="Skill path" className="breadcrumbs min-w-0 text-sm">

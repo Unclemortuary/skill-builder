@@ -21,6 +21,7 @@ export function SkillList({ skills, onRemove }: Props) {
           return (
             <li
               key={skill.skillId}
+              style={{ viewTransitionName: `need-${skill.skillId}` }}
               className="flex items-center justify-between gap-3 card card-border border-base-300 bg-base-200 p-5"
             >
               <div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { animate } from '../../shared/animate'
 import { Button } from '../../shared/Button'
 import { SkillPicker, type Skill } from '../catalog'
 import { addSkill, type Entry } from './api'
@@ -33,7 +34,7 @@ export function PickedSkills({ initial = [], excludedIds, onSaved, onDone }: Pro
     const failed = results.filter((item) => item.problem)
     const added = results.filter((item) => !item.problem).map((item) => item.skill.id)
     // Only the failed ones stay, so saving again retries just those
-    setPicked(failed)
+    animate(() => setPicked(failed))
     setSavedIds([...savedIds, ...added])
     setSaving(false)
     if (added.length > 0) onSaved()
@@ -46,7 +47,7 @@ export function PickedSkills({ initial = [], excludedIds, onSaved, onDone }: Pro
 
   function remove(skillId: number) {
     const rest = picked.filter((item) => item.skill.id !== skillId)
-    setPicked(rest)
+    animate(() => setPicked(rest))
     // Nothing left to retry: if some skills were saved, they are the profile now
     if (rest.length === 0) onDone(savedIds.length > 0)
   }
@@ -55,13 +56,17 @@ export function PickedSkills({ initial = [], excludedIds, onSaved, onDone }: Pro
     <fieldset disabled={saving}>
       <SkillPicker
         excludedIds={[...excludedIds, ...savedIds, ...picked.map((item) => item.skill.id)]}
-        onPick={(skill) => setPicked([...picked, { skill, entry: NEW_ENTRY }])}
+        onPick={(skill) => animate(() => setPicked([...picked, { skill, entry: NEW_ENTRY }]))}
       />
       {picked.length > 0 && (
         <>
           <ul className="my-6 max-w-control space-y-3">
             {picked.map(({ skill, entry, problem }) => (
-              <li key={skill.id} className="card card-border border-base-300 bg-base-200 p-5">
+              <li
+                key={skill.id}
+                style={{ viewTransitionName: `pick-${skill.id}` }}
+                className="card card-border border-base-300 bg-base-200 p-5"
+              >
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="font-semibold">{skill.name}</h2>
                   <div className="shrink-0">
