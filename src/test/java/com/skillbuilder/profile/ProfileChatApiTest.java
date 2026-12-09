@@ -617,6 +617,19 @@ class ProfileChatApiTest {
     }
 
     @Test
+    void aPdfThatIsCutOffIsRefusedAndNothingIsStored() throws Exception {
+        User user = newUser();
+        byte[] cut = TestPdfs.cutOffBeforeItsPages();
+
+        HttpResponse<String> response = user.send("My CV.", "cv.pdf", cut);
+
+        assertThat(response.statusCode()).isEqualTo(415);
+        assertThat(json(response).path("reason").asString()).isEqualTo("NOT_A_PDF");
+        assertThat(ANTHROPIC.requests()).isEmpty();
+        assertThat(json(user.getChat()).path("status").asString()).isEqualTo("NONE");
+    }
+
+    @Test
     void aPdfThatNeedsAPasswordIsRefused() throws Exception {
         User user = newUser();
 

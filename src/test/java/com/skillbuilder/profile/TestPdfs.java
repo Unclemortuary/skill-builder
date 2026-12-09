@@ -23,6 +23,17 @@ final class TestPdfs {
         return write(pages, null);
     }
 
+    /**
+     * A PDF cut off before its page objects. It has a valid header and a page tree that lists two pages,
+     * and the parser repairs it into a document without pages.
+     */
+    static byte[] cutOffBeforeItsPages() {
+        return ("%PDF-1.4\n"
+                + "1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n"
+                + "2 0 obj\n<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>\nendobj\n")
+                .getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+    }
+
     /** A PDF that cannot be opened without the password. */
     static byte[] withPassword() {
         return write(1, new StandardProtectionPolicy("owner", "secret", new AccessPermission()));

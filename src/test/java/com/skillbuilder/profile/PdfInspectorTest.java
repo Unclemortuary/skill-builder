@@ -28,6 +28,13 @@ class PdfInspectorTest {
     }
 
     @Test
+    void doesNotAcceptAPdfThatIsCutOffBeforeItsPages() {
+        byte[] cut = TestPdfs.cutOffBeforeItsPages();
+
+        assertThat(PdfInspector.pageCount(cut)).isEmpty();
+    }
+
+    @Test
     void doesNotAcceptAPdfThatNeedsAPassword() {
         assertThat(PdfInspector.pageCount(TestPdfs.withPassword())).isEmpty();
     }
