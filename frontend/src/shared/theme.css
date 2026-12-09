@@ -1,43 +1,50 @@
 @import 'tailwindcss';
-
-/* Design tokens. Colours used anywhere in the app are defined here. */
-@theme {
-  /* Drops Tailwind's default colours, so only the ones below can be used. */
-  --color-*: initial;
-
-  --color-white: #ffffff;
-
-  --color-san-marino-50: #f3f8fb;
-  --color-san-marino-100: #e4eef5;
-  --color-san-marino-200: #cfe1ee;
-  --color-san-marino-300: #aecee2;
-  --color-san-marino-400: #88b4d2;
-  --color-san-marino-500: #6b9bc6;
-  --color-san-marino-600: #5884b8;
-  --color-san-marino-700: #5076ad;
-  --color-san-marino-800: #445e89;
-  --color-san-marino-900: #3a4f6e;
-  --color-san-marino-950: #273244;
-
-  --color-primary: var(--color-san-marino-700);
-
-  /* Not in the palette: error text and error borders. */
-  --color-danger: #b42318;
-
-  /* Not in the palette: the dots of learned skills and of skills still to learn. */
-  --color-learned: #16803c;
-  --color-unlearned: #858d99;
-
-  /* Not in the palette: menu items that cannot be opened yet. */
-  --color-disabled: #858d99;
-
-  /* The width of fields, cards and skill groups (max-w-control). Narrower where there is less room. */
-  --container-control: 350px;
+@plugin 'daisyui' {
+  themes: false;
 }
 
-@layer base {
-  body {
-    background-color: var(--color-white);
-    color: var(--color-san-marino-950);
-  }
+/* The one theme of the app: dark, with amber as the colour that draws the eye. */
+@plugin 'daisyui/theme' {
+  name: 'skillbuilder';
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(21% 0.014 265);
+  --color-base-200: oklch(18% 0.013 265);
+  --color-base-300: oklch(30% 0.018 265);
+  --color-base-content: oklch(95% 0.008 265);
+  --color-primary: oklch(84% 0.16 80);
+  --color-primary-content: oklch(22% 0.04 70);
+  --color-secondary: oklch(74% 0.12 235);
+  --color-secondary-content: oklch(20% 0.04 235);
+  --color-accent: oklch(78% 0.13 190);
+  --color-accent-content: oklch(20% 0.04 190);
+  --color-neutral: oklch(27% 0.016 265);
+  --color-neutral-content: oklch(92% 0.008 265);
+  --color-info: oklch(74% 0.12 235);
+  --color-info-content: oklch(20% 0.04 235);
+  --color-success: oklch(74% 0.16 155);
+  --color-success-content: oklch(20% 0.05 155);
+  --color-warning: oklch(84% 0.16 80);
+  --color-warning-content: oklch(22% 0.04 70);
+  --color-error: oklch(70% 0.19 25);
+  --color-error-content: oklch(20% 0.05 25);
+
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+
+  --border: 1px;
+
+  --depth: 1;
+  --noise: 0;
+}
+
+@theme {
+  /* The width of fields, cards and skill groups (max-w-control). Narrower where there is less room. */
+  --container-control: 36rem;
 }

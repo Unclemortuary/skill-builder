@@ -44,7 +44,7 @@ export function ProfilePage({ fetchPath, onHasSkills, onFirstSkillsSaved }: Prop
   if (state.status === 'failed') {
     return (
       <>
-        <p role="alert" className="mb-6 text-danger">
+        <p role="alert" className="mb-6 text-error">
           Could not load your skills.
         </p>
         <Button

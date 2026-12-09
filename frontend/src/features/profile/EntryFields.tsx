@@ -1,9 +1,6 @@
 import type { Entry, Level } from './api'
 import { LEVEL_NAMES } from './levels'
 
-const FIELD =
-  'h-11 w-full rounded-md border border-san-marino-300 bg-white px-3 focus-visible:outline-2 focus-visible:outline-san-marino-800'
-
 export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entry: Entry) => void }) {
   return (
     <div className="space-y-3">
@@ -12,7 +9,7 @@ export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entr
         <select
           value={entry.level}
           onChange={(event) => onChange({ ...entry, level: event.target.value as Level })}
-          className={FIELD}
+          className="select w-full"
         >
           {Object.entries(LEVEL_NAMES).map(([level, name]) => (
             <option key={level} value={level}>
@@ -30,7 +27,7 @@ export function EntryFields({ entry, onChange }: { entry: Entry; onChange: (entr
           max={50}
           value={entry.years}
           onChange={(event) => onChange({ ...entry, years: event.target.value })}
-          className={FIELD}
+          className="input w-full"
         />
       </label>
     </div>

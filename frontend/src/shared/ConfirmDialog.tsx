@@ -18,23 +18,20 @@ export function ConfirmDialog({ children, confirmLabel, onConfirm, onCancel }: P
   useEffect(() => dialog.current?.showModal(), [])
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={messageId}
-      onClose={onCancel}
-      className="m-auto w-[calc(100%-3rem)] max-w-sm rounded-md border border-san-marino-200 bg-white p-6 text-san-marino-950 backdrop:bg-san-marino-950/40"
-    >
-      <div id={messageId} className="space-y-3 break-words">
-        {children}
-      </div>
-      <div className="mt-6 flex justify-end gap-2">
-        <div>
-          <Button variant="secondary" onClick={onCancel}>
-            Cancel
-          </Button>
+    <dialog ref={dialog} aria-labelledby={messageId} onClose={onCancel} className="modal">
+      <div className="modal-box max-w-sm">
+        <div id={messageId} className="space-y-3 break-words">
+          {children}
         </div>
-        <div>
-          <Button onClick={onConfirm}>{confirmLabel}</Button>
+        <div className="modal-action">
+          <div>
+            <Button variant="secondary" onClick={onCancel}>
+              Cancel
+            </Button>
+          </div>
+          <div>
+            <Button onClick={onConfirm}>{confirmLabel}</Button>
+          </div>
         </div>
       </div>
     </dialog>

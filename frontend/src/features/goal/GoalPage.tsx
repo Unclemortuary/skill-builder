@@ -38,7 +38,7 @@ export function GoalPage({ fetchProfileSkills, onFirstGoalSaved }: Props) {
   if (state.status === 'failed') {
     return (
       <>
-        <p role="alert" className="mb-6 text-danger">
+        <p role="alert" className="mb-6 text-error">
           Could not load your goal.
         </p>
         <Button onClick={load}>Try again</Button>

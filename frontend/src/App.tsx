@@ -66,7 +66,7 @@ function Steps() {
           <Skeleton visible={showSkeleton} />
         ) : (
           <>
-            <p role="alert" className="mb-6 text-danger">
+            <p role="alert" className="mb-6 text-error">
               Could not load the page.
             </p>
             <Button onClick={load}>Try again</Button>

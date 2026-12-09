@@ -22,7 +22,7 @@ export function SignedIn({ account, onLoggedOut }: { account: Account; onLoggedO
   return (
     <div className="flex min-w-0 items-center gap-3 text-sm">
       {failed && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="text-error">
           Could not log out. Try again.
         </p>
       )}

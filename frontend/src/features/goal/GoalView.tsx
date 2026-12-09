@@ -23,7 +23,7 @@ export function GoalView({ goal, onEdit }: { goal: Goal; onEdit: (draft: Draft) 
   return (
     <>
       <h1 className="mb-2 text-2xl font-semibold">Goal</h1>
-      <p className="mb-6 text-san-marino-800">
+      <p className="mb-6 text-base-content/70">
         This is where you are heading. You can change it whenever your plans change.
       </p>
       {goal.summary && <p className="mb-4 break-words whitespace-pre-line">{goal.summary}</p>}
@@ -36,7 +36,7 @@ export function GoalView({ goal, onEdit }: { goal: Goal; onEdit: (draft: Draft) 
         </Button>
       </div>
       {failed && (
-        <p role="alert" className="mt-3 text-sm text-danger">
+        <p role="alert" className="mt-3 text-sm text-error">
           Could not edit your goal. Try again.
         </p>
       )}

@@ -64,7 +64,7 @@ export function LearningPage() {
   if (state.status === 'failed') {
     return (
       <>
-        <p role="alert" className="mb-6 text-danger">
+        <p role="alert" className="mb-6 text-error">
           Could not load your learning path.
         </p>
         <Button
@@ -87,11 +87,13 @@ export function LearningPage() {
       <h1 className="mb-2 text-2xl font-semibold">Learning</h1>
       {nextGroup && nextStep ? (
         <>
-          <p className="mb-6 text-san-marino-800">You're on your way! Take it one skill at a time.</p>
-          <section className="mb-8">
-            <h2 className="mb-3 text-lg font-semibold">Your next skill to learn:</h2>
-            <p className="text-xl font-semibold">{nextStep.name}</p>
-            <p className="text-sm text-san-marino-800">{nextGroup.name}</p>
+          <p className="mb-6 text-base-content/70">You're on your way! Take it one skill at a time.</p>
+          <section className="card card-border mb-10 max-w-xl border-primary/40 bg-base-200 p-6">
+            <h2 className="mb-2 text-sm font-medium text-base-content/70">Your next skill to learn:</h2>
+            <p className="text-3xl font-bold text-primary">{nextStep.name}</p>
+            <p className="mt-3">
+              <span className="badge badge-soft">{nextGroup.name}</span>
+            </p>
           </section>
         </>
       ) : (
@@ -100,7 +102,7 @@ export function LearningPage() {
         </p>
       )}
       <section>
-        <h2 className="mb-4 text-lg font-semibold">Look at your learning path</h2>
+        <h2 className="mb-6 text-lg font-semibold">Look at your learning path</h2>
         <PathView
           groups={path.groups}
           nextSkillId={nextStep?.skillId}

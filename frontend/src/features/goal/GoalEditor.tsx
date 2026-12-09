@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../../shared/Button'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { Spinner } from '../../shared/Spinner'
+import { useSpinDelay } from '../../shared/useSpinDelay'
 import { RolePicker, SkillPicker, StackPicker } from '../catalog'
 import { previewGoal, SAVE_FAILED, saveGoal, type Goal, type GoalSkill } from './api'
 import { learnedIfSkillsChange, type FetchProfileSkills } from './change'
@@ -21,17 +23,23 @@ type Props = {
 /** Picking roles, stacks and skills, trimming the list of skills they need, and saving it. */
 export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSkills }: Props) {
   const [draft, setDraft] = useState(initial)
-  const [busy, setBusy] = useState<'showing' | 'saving'>()
+  const [busy, setBusy] = useState<'saving'>()
+  /** Set while the list for the latest picks is on its way. The list on screen stays until it arrives. */
+  const [showing, setShowing] = useState(false)
   const [problem, setProblem] = useState<string>()
+  /** Counts the lists asked for, so that only the answer for the latest picks is shown. */
+  const requests = useRef(0)
   /** Set while the user is asked whether to change the goal: the learned skills it still needs. */
   const [stillLearned, setStillLearned] = useState<string[]>()
   const { summary, roles, stacks, skills, removedIds, needed } = draft
+  const showingDelayed = useSpinDelay(showing)
   const nothingPicked = roles.length + stacks.length + skills.length === 0
 
-  /** A list on screen belongs to the picks it was made from, so changing them takes it away. */
+  /** The list on screen belongs to the picks it was made from, so changing them asks for a new one. */
   function change(picks: Partial<Draft>) {
-    setDraft({ ...draft, ...picks, needed: undefined })
-    setProblem(undefined)
+    const next = { ...draft, ...picks }
+    setDraft(next)
+    show(next)
   }
 
   /** Picking something brings back those of its skills that were removed earlier. */
@@ -47,24 +55,39 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
     setProblem(undefined)
   }
 
-  async function show() {
-    setBusy('showing')
+  async function show({ roles, stacks, skills }: Draft) {
+    const request = ++requests.current
     setProblem(undefined)
+    if (roles.length + stacks.length + skills.length === 0) {
+      setShowing(false)
+      setDraft((current) => ({ ...current, needed: undefined }))
+      return
+    }
+    setShowing(true)
     try {
       const preview = await previewGoal({
         roleIds: roles.map((role) => role.id),
         stackIds: stacks.map((stack) => stack.id),
         skillIds: skills.map((skill) => skill.id),
       })
-      // A removed skill returns only if one that stays needs it
-      const kept = preview.filter(
-        (skill) => !removedIds.includes(skill.skillId) || skill.mandatoryFor.some((id) => !removedIds.includes(id)),
-      )
-      setDraft({ ...draft, needed: kept, removedIds: stillRemoved(kept.map((skill) => skill.skillId)) })
+      if (request !== requests.current) return
+      // Skills removed meanwhile count as well
+      setDraft((current) => {
+        // A removed skill returns only if one that stays needs it
+        const kept = preview.filter(
+          (skill) =>
+            !current.removedIds.includes(skill.skillId) ||
+            skill.mandatoryFor.some((id) => !current.removedIds.includes(id)),
+        )
+        const keptIds = kept.map((skill) => skill.skillId)
+        return { ...current, needed: kept, removedIds: current.removedIds.filter((id) => !keptIds.includes(id)) }
+      })
     } catch {
+      if (request !== requests.current) return
+      setDraft((current) => ({ ...current, needed: undefined }))
       setProblem('Could not show the skills. Try again.')
     }
-    setBusy(undefined)
+    setShowing(false)
   }
 
   async function store(skills: GoalSkill[]) {
@@ -94,7 +117,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
   return (
     <>
       <h1 className="mb-2 text-2xl font-semibold">Goal</h1>
-      <p className="mb-6 text-san-marino-800">
+      <p className="mb-6 text-base-content/70">
         {method === 'POST'
           ? "Great start! Now let's define your career goal."
           : 'This is where you are heading. You can change it whenever your plans change.'}
@@ -109,7 +132,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
               maxLength={2000}
               rows={3}
               placeholder="I want to build Android mobile apps"
-              className="w-full resize-y rounded-md border border-san-marino-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-san-marino-800"
+              className="textarea w-full resize-y"
             />
           </label>
           <div>
@@ -134,17 +157,30 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
             <Picked items={skills} onRemove={(id) => change({ skills: skills.filter((skill) => skill.id !== id) })} />
           </div>
         </div>
-        {needed && <SkillList skills={needed} onRemove={remove} />}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          {!needed && !nothingPicked && (
-            <Button loading={busy === 'showing'} onClick={show}>
-              Show skills
-            </Button>
+        {needed && (
+          <div aria-busy={showing} className={`transition-opacity ${showingDelayed ? 'opacity-50' : ''}`}>
+            <SkillList skills={needed} onRemove={remove} />
+          </div>
+        )}
+        <div role="status" className="mt-4 flex h-6 items-center gap-3 text-base-content/70">
+          {showingDelayed && (
+            <>
+              <Spinner />
+              Updating your skills
+            </>
+          )}
+        </div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          {!needed && !nothingPicked && !showing && (
+            <Button onClick={() => show(draft)}>Try again</Button>
           )}
           {needed && needed.length > 0 && (
-            <Button loading={busy === 'saving'} onClick={save}>
-              Save
-            </Button>
+            // Saved only once the list matches the picks
+            <fieldset disabled={showing}>
+              <Button loading={busy === 'saving'} onClick={save}>
+                Save
+              </Button>
+            </fieldset>
           )}
           {onCancel && (
             <Button variant="secondary" onClick={onCancel}>
@@ -154,7 +190,7 @@ export function GoalEditor({ initial, method, onSaved, onCancel, fetchProfileSki
         </div>
       </fieldset>
       {problem && (
-        <p role="alert" className="mt-3 text-sm text-danger">
+        <p role="alert" className="mt-3 text-sm text-error">
           {problem}
         </p>
       )}

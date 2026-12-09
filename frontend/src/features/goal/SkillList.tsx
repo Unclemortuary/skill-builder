@@ -21,12 +21,12 @@ export function SkillList({ skills, onRemove }: Props) {
           return (
             <li
               key={skill.skillId}
-              className="flex items-center justify-between gap-3 rounded-md border border-san-marino-200 p-4"
+              className="flex items-center justify-between gap-3 card card-border border-base-300 bg-base-200 p-5"
             >
               <div>
                 <h3 className="font-semibold">{skill.name}</h3>
                 {neededFor.length > 0 && (
-                  <p className="text-sm text-san-marino-800">
+                  <p className="text-sm text-base-content/70">
                     Needed for {neededFor.map((id) => names.get(id)).join(', ')}
                   </p>
                 )}
