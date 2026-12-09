@@ -7,7 +7,7 @@ import { ChatTranscript } from './ChatTranscript'
 import { MAX_FILE_BYTES, MAX_TEXT_LENGTH, sendMessage, type ChatMessage, type DraftItem } from './chatApi'
 
 /** How a chat ended. `stopped`: the assistant failed, and the chat is over without a closing message. */
-export type ChatEnd = { messages: ChatMessage[]; draft: DraftItem[]; stopped: boolean }
+export type ChatEnd = { messages: ChatMessage[]; fileName?: string; draft: DraftItem[]; stopped: boolean }
 
 type Props = {
   /** The chat as it is on the server: nothing yet, or an open chat that was reloaded. */
@@ -63,11 +63,12 @@ export function OnboardingChat({
       } else if (event.type === 'done') {
         result.end = {
           messages: [...transcript, { role: 'AGENT', text: event.text, skills: received }],
+          fileName: fileName ?? file?.name,
           draft: received,
           stopped: false,
         }
       } else if (event.type === 'unavailable') {
-        result.end = { messages: transcript, draft: received, stopped: true }
+        result.end = { messages: transcript, fileName: fileName ?? file?.name, draft: received, stopped: true }
       } else {
         result.lost = true
       }
@@ -100,7 +101,7 @@ export function OnboardingChat({
       <div className="max-w-xl">
         {messages.length > 0 && (
           <div className="mb-6">
-            <ChatTranscript messages={messages} />
+            <ChatTranscript messages={messages} fileName={fileName ?? file?.name} />
           </div>
         )}
         {draft.length > 0 && (

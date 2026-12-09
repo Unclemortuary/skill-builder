@@ -1,7 +1,13 @@
 import type { ChatMessage } from './chatApi'
 
+type Props = {
+  messages: ChatMessage[]
+  /** The PDF of the chat. It is shown in place of the text of the message that has only the PDF. */
+  fileName?: string
+}
+
 /** The messages of the chat, the assistant's on one side and the user's on the other. */
-export function ChatTranscript({ messages }: { messages: ChatMessage[] }) {
+export function ChatTranscript({ messages, fileName }: Props) {
   return (
     <ul className="space-y-3">
       {messages.map((message, index) => (
@@ -14,7 +20,7 @@ export function ChatTranscript({ messages }: { messages: ChatMessage[] }) {
           }
         >
           <span className="sr-only">{message.role === 'USER' ? 'You: ' : 'Assistant: '}</span>
-          {message.text}
+          {message.text === '' && fileName ? `Attached: ${fileName}` : message.text}
         </li>
       ))}
     </ul>

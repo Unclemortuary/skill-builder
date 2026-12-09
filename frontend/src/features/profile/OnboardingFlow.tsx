@@ -12,7 +12,7 @@ type Phase =
   // `load` changes whenever the chat is loaded again, which starts the chat screen anew
   | { name: 'chat'; chat: Chat; load: number; notice?: string }
   // The assistant is done, or is not used: the user checks the draft and adds what is missing by hand
-  | { name: 'manual'; transcript: ChatMessage[]; draft: DraftItem[]; notice?: string }
+  | { name: 'manual'; transcript: ChatMessage[]; fileName?: string; draft: DraftItem[]; notice?: string }
 
 const STOPPED = 'The assistant stopped. You can continue by hand.'
 const CONNECTION_LOST = 'The connection was lost. Send another message to continue.'
@@ -81,7 +81,7 @@ export function OnboardingFlow({ onSaved, onDone }: Props) {
       intro={
         phase.transcript.length > 0 || phase.notice ? (
           <div className="mb-6 max-w-xl space-y-4">
-            {phase.transcript.length > 0 && <ChatTranscript messages={phase.transcript} />}
+            {phase.transcript.length > 0 && <ChatTranscript messages={phase.transcript} fileName={phase.fileName} />}
             {phase.notice && <p role="status">{phase.notice}</p>}
           </div>
         ) : undefined
@@ -96,15 +96,17 @@ function afterLoad(chat: Chat, load = 0): Phase {
   const started = chat.messages.some((message) => message.role === 'AGENT')
   const userMessages = chat.messages.filter((message) => message.role === 'USER').length
   if (chat.status === 'OPEN' && userMessages >= MAX_USER_MESSAGES) {
-    return { name: 'manual', transcript: chat.messages, draft: [], notice: STOPPED }
+    return { name: 'manual', transcript: chat.messages, fileName: chat.fileName, draft: [], notice: STOPPED }
   }
   if (chat.status === 'DONE') {
     const closing = chat.messages.filter((message) => message.role === 'AGENT').at(-1)
-    return { name: 'manual', transcript: chat.messages, draft: closing?.skills ?? [] }
+    return { name: 'manual', transcript: chat.messages, fileName: chat.fileName, draft: closing?.skills ?? [] }
   }
   if (chat.status === 'FAILED') {
     // A chat that never got an answer leaves no trace: the user just enters skills by hand
-    return started ? { name: 'manual', transcript: chat.messages, draft: [], notice: STOPPED } : MANUAL
+    return started
+      ? { name: 'manual', transcript: chat.messages, fileName: chat.fileName, draft: [], notice: STOPPED }
+      : MANUAL
   }
   return { name: 'chat', chat, load }
 }
@@ -121,11 +123,11 @@ function afterLost(chat: Chat, load: number): Phase {
   return phase.name === 'chat' && unanswered ? { ...phase, notice: CONNECTION_LOST } : phase
 }
 
-function afterChat({ messages, draft, stopped }: ChatEnd): Phase {
-  if (!stopped) return { name: 'manual', transcript: messages, draft }
+function afterChat({ messages, fileName, draft, stopped }: ChatEnd): Phase {
+  if (!stopped) return { name: 'manual', transcript: messages, fileName, draft }
   const started = messages.some((message) => message.role === 'AGENT') || draft.length > 0
   return started
-    ? { name: 'manual', transcript: messages, draft, notice: STOPPED }
+    ? { name: 'manual', transcript: messages, fileName, draft, notice: STOPPED }
     : { name: 'manual', transcript: [], draft: [] }
 }
 
